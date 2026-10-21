@@ -1,0 +1,12 @@
+CREATE TABLE "User"(user_id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, email TEXT NOT NULL UNIQUE, password TEXT NOT NULL, join_date DATE NOT NULL, role TEXT NOT NULL);
+CREATE TABLE Provider(provider_id INTEGER PRIMARY KEY, provider_name TEXT NOT NULL UNIQUE);
+CREATE TABLE Category(category_id INTEGER PRIMARY KEY, ticker TEXT NOT NULL UNIQUE, name TEXT NOT NULL);
+CREATE TABLE Market(market_id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT, resource_type TEXT NOT NULL, quantity INTEGER NOT NULL, rental_duration INTEGER NOT NULL, creation_date DATE NOT NULL, expiration_date DATE NOT NULL, category_id INTEGER NOT NULL REFERENCES Category, user_id INTEGER NOT NULL REFERENCES "User", provider_id INTEGER NOT NULL REFERENCES Provider);
+CREATE TABLE "Order"(order_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES "User", market_id INTEGER NOT NULL REFERENCES Market, order_type TEXT NOT NULL, limit_price NUMERIC NOT NULL, quantity INTEGER NOT NULL, remaining_quantity INTEGER NOT NULL, status TEXT NOT NULL, order_datetime DATETIME NOT NULL);
+CREATE TABLE Settlement(settlement_id INTEGER PRIMARY KEY, settlement_date DATE NOT NULL, bid_order_id INTEGER NOT NULL REFERENCES "Order", ask_order_id INTEGER NOT NULL REFERENCES "Order", price NUMERIC NOT NULL, quantity INTEGER NOT NULL);
+CREATE TABLE LedgerEntry(ledger_entry_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES "User", amount NUMERIC NOT NULL, entry_datetime DATETIME NOT NULL, entry_type TEXT NOT NULL);
+CREATE TABLE ProviderReview(provider_review_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES "User", provider_id INTEGER NOT NULL REFERENCES Provider, rating INTEGER NOT NULL, comment TEXT, review_datetime DATETIME NOT NULL);
+CREATE TABLE MarketReview(market_review_id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES "User", market_id INTEGER NOT NULL REFERENCES Market, rating INTEGER NOT NULL, comment TEXT, review_datetime DATETIME NOT NULL);
+CREATE TABLE ChatMessage(chat_message_id INTEGER PRIMARY KEY, sender_id INTEGER NOT NULL REFERENCES "User", recipient_id INTEGER NOT NULL REFERENCES "User", message TEXT NOT NULL, message_datetime DATETIME NOT NULL);
+CREATE TABLE Tag(tag_id INTEGER PRIMARY KEY, tag_name TEXT NOT NULL UNIQUE);
+CREATE TABLE MarketTag(tag_id INTEGER NOT NULL REFERENCES Tag, market_id INTEGER NOT NULL REFERENCES Market, PRIMARY KEY(tag_id,market_id));
