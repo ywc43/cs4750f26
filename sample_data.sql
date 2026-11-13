@@ -1,9 +1,11 @@
 -- Sample data for Milestone 1 DB design (compute resource marketplace)
--- Load order respects foreign keys. Table names that are SQL keywords are double-quoted.
-BEGIN;
+-- Run after compute_market.sql. Load order respects foreign keys. User and Order are backtick-quoted.
+USE compute_market;
+
+START TRANSACTION;
 
 -- Category: 6 rows
-INSERT INTO "Category" (category_id, ticker, name) VALUES
+INSERT INTO Category (category_id, ticker, name) VALUES
   (1, 'GPU', 'GPU Compute'),
   (2, 'CPU', 'CPU Compute'),
   (3, 'STO', 'Cloud Storage'),
@@ -12,7 +14,7 @@ INSERT INTO "Category" (category_id, ticker, name) VALUES
   (6, 'TPU', 'AI Accelerators');
 
 -- Provider: 6 rows
-INSERT INTO "Provider" (provider_id, provider_name) VALUES
+INSERT INTO Provider (provider_id, provider_name) VALUES
   (1, 'AWS'),
   (2, 'Google Cloud'),
   (3, 'Microsoft Azure'),
@@ -21,7 +23,7 @@ INSERT INTO "Provider" (provider_id, provider_name) VALUES
   (6, 'DigitalOcean');
 
 -- User: 16 rows
-INSERT INTO "User" (user_id, username, email, password, join_date, role) VALUES
+INSERT INTO `User` (user_id, username, email, password, join_date, role) VALUES
   (1, 'alice_w', 'alice_w@example.com', '$2b$12$hash01Xk9sampleNotRealHash', '2026-01-14', 'buyer'),
   (2, 'bob_h', 'bob_h@example.com', '$2b$12$hash02Xk9sampleNotRealHash', '2026-01-23', 'buyer'),
   (3, 'carol_s', 'carol_s@example.com', '$2b$12$hash03Xk9sampleNotRealHash', '2026-02-01', 'seller'),
@@ -40,7 +42,7 @@ INSERT INTO "User" (user_id, username, email, password, join_date, role) VALUES
   (16, 'pia_g', 'pia_g@example.com', '$2b$12$hash16Xk9sampleNotRealHash', '2026-05-29', 'buyer');
 
 -- Market: 15 rows
-INSERT INTO "Market" (market_id, name, description, resource_type, quantity, rental_duration, creation_date, expiration_date, category_id, user_id, provider_id) VALUES
+INSERT INTO Market (market_id, name, description, resource_type, quantity, rental_duration, creation_date, expiration_date, category_id, user_id, provider_id) VALUES
   (1, 'H100 80GB Hourly', 'NVIDIA H100 80GB GPU instance', 'gpu', 50, 72, '2026-08-04', '2026-10-03', 1, 3, 4),
   (2, 'A100 40GB Hourly', 'NVIDIA A100 40GB GPU instance', 'gpu', 80, 48, '2026-08-07', '2026-10-06', 1, 4, 4),
   (3, 'RTX 4090 Day Rental', 'Consumer GPU for rendering and inference', 'gpu', 30, 24, '2026-08-10', '2026-10-09', 1, 5, 2),
@@ -58,7 +60,7 @@ INSERT INTO "Market" (market_id, name, description, resource_type, quantity, ren
   (15, 'TPU v4 Pod Slice', 'TPU v4 slice for training', 'accelerator', 18, 36, '2026-09-15', '2026-11-14', 6, 8, 2);
 
 -- Tag: 12 rows
-INSERT INTO "Tag" (tag_id, tag_name) VALUES
+INSERT INTO Tag (tag_id, tag_name) VALUES
   (1, 'ai-training'),
   (2, 'inference'),
   (3, 'rendering'),
@@ -73,7 +75,7 @@ INSERT INTO "Tag" (tag_id, tag_name) VALUES
   (12, 'us-region');
 
 -- MarketTag: 37 rows
-INSERT INTO "MarketTag" (tag_id, market_id) VALUES
+INSERT INTO MarketTag (tag_id, market_id) VALUES
   (1, 2),
   (1, 6),
   (1, 9),
@@ -113,7 +115,7 @@ INSERT INTO "MarketTag" (tag_id, market_id) VALUES
   (12, 14);
 
 -- Order: 55 rows
-INSERT INTO "Order" (order_id, user_id, market_id, order_type, limit_price, quantity, remaining_quantity, status, order_datetime) VALUES
+INSERT INTO `Order` (order_id, user_id, market_id, order_type, limit_price, quantity, remaining_quantity, status, order_datetime) VALUES
   (1, 4, 9, 'ask', 0.11, 15, 0, 'filled', '2026-09-01 09:00:00'),
   (2, 10, 9, 'bid', 0.12, 25, 10, 'partially_filled', '2026-09-01 09:07:00'),
   (3, 6, 10, 'ask', 0.91, 5, 0, 'filled', '2026-09-02 10:00:00'),
@@ -171,7 +173,7 @@ INSERT INTO "Order" (order_id, user_id, market_id, order_type, limit_price, quan
   (55, 6, 4, 'ask', 1.32, 5, 5, 'open', '2026-09-26 23:00:00');
 
 -- Settlement: 20 rows
-INSERT INTO "Settlement" (settlement_id, settlement_date, bid_order_id, ask_order_id, price, quantity) VALUES
+INSERT INTO Settlement (settlement_id, settlement_date, bid_order_id, ask_order_id, price, quantity) VALUES
   (1, '2026-09-01', 2, 1, 0.11, 15),
   (2, '2026-09-02', 4, 3, 0.91, 5),
   (3, '2026-09-03', 6, 5, 2.57, 10),
@@ -194,7 +196,7 @@ INSERT INTO "Settlement" (settlement_id, settlement_date, bid_order_id, ask_orde
   (20, '2026-09-20', 40, 39, 3.29, 20);
 
 -- LedgerEntry: 56 rows
-INSERT INTO "LedgerEntry" (ledger_entry_id, user_id, amount, entry_datetime, entry_type) VALUES
+INSERT INTO LedgerEntry (ledger_entry_id, user_id, amount, entry_datetime, entry_type) VALUES
   (1, 1, 1000, '2026-08-29 09:00:00', 'deposit'),
   (2, 2, 2500, '2026-08-29 09:00:00', 'deposit'),
   (3, 5, 500, '2026-08-29 09:00:00', 'deposit'),
@@ -253,7 +255,7 @@ INSERT INTO "LedgerEntry" (ledger_entry_id, user_id, amount, entry_datetime, ent
   (56, 8, -300, '2026-09-26 09:00:00', 'withdrawal');
 
 -- MarketReview: 25 rows
-INSERT INTO "MarketReview" (market_review_id, user_id, market_id, rating, comment, review_datetime) VALUES
+INSERT INTO MarketReview (market_review_id, user_id, market_id, rating, comment, review_datetime) VALUES
   (1, 6, 1, 2, NULL, '2026-10-01 00:00:00'),
   (2, 6, 2, 2, 'Excellent value', '2026-10-01 07:00:00'),
   (3, 13, 2, 3, 'Outstanding uptime', '2026-10-01 14:00:00'),
@@ -281,7 +283,7 @@ INSERT INTO "MarketReview" (market_review_id, user_id, market_id, rating, commen
   (25, 5, 7, 3, NULL, '2026-10-08 00:00:00');
 
 -- ProviderReview: 20 rows
-INSERT INTO "ProviderReview" (provider_review_id, user_id, provider_id, rating, comment, review_datetime) VALUES
+INSERT INTO ProviderReview (provider_review_id, user_id, provider_id, rating, comment, review_datetime) VALUES
   (1, 2, 3, 4, NULL, '2026-10-02 00:00:00'),
   (2, 7, 6, 3, 'Reliable and fast', '2026-10-02 09:00:00'),
   (3, 12, 5, 5, 'Outstanding uptime', '2026-10-02 18:00:00'),
@@ -304,7 +306,7 @@ INSERT INTO "ProviderReview" (provider_review_id, user_id, provider_id, rating, 
   (20, 11, 5, 4, 'Reliable and fast', '2026-10-09 03:00:00');
 
 -- ChatMessage: 25 rows
-INSERT INTO "ChatMessage" (chat_message_id, sender_id, recipient_id, message, message_datetime) VALUES
+INSERT INTO ChatMessage (chat_message_id, sender_id, recipient_id, message, message_datetime) VALUES
   (1, 10, 9, 'Is the H100 block still available?', '2026-10-05 10:11:00'),
   (2, 9, 10, 'Yes, 20 units remain.', '2026-10-05 10:22:00'),
   (3, 10, 12, 'Can you do a lower price on 40 units?', '2026-10-05 10:33:00'),
