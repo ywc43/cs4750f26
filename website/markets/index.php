@@ -140,6 +140,9 @@ $markets = $stmt->fetchAll();
 
     <main>
         <h2>Markets</h2>
+        <?php if (isset($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
+            <p>Listing deleted.</p>
+        <?php endif; ?>
         <p><a href="create.php">Create a market listing</a></p>
         <form method="get" action="index.php">
             <label for="q">Search markets:</label>

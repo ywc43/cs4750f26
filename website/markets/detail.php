@@ -1,4 +1,5 @@
 <?php
+session_start();
 require dirname(__DIR__) . '/db.php';
 
 $marketId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -32,6 +33,10 @@ $market = $stmt->fetch();
 if (!$market) {
     http_response_code(404);
     exit('Market not found.');
+}
+
+if ((int) $market['user_id'] === 3 && !isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 ?>
 <!DOCTYPE html>
@@ -79,6 +84,15 @@ if (!$market) {
         </dl>
         <?php if ((int) $market['user_id'] === 3): ?>
             <p><a href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
+            <form method="post" action="delete.php" onsubmit="return confirm('Delete this listing?');">
+                <input type="hidden" name="market_id" value="<?= (int) $marketId ?>">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+                <button type="submit">Delete this listing</button>
+            </form>
         <?php endif; ?>
         <p><a href="index.php">Back to markets</a></p>
     </main>
