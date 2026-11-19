@@ -16,6 +16,7 @@ $stmt = $pdo->prepare("
         m.rental_duration,
         m.creation_date,
         m.expiration_date,
+        m.user_id,
         c.name AS category_name,
         p.provider_name,
         u.username AS seller_name
@@ -76,6 +77,9 @@ if (!$market) {
             <dt>Expires</dt>
             <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>
         </dl>
+        <?php if ((int) $market['user_id'] === 3): ?>
+            <p><a href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
+        <?php endif; ?>
         <p><a href="index.php">Back to markets</a></p>
     </main>
 </body>
