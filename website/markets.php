@@ -6,6 +6,21 @@ $searchTerm = isset($_GET['q']) && is_string($_GET['q'])
     ? trim($_GET['q'])
     : '';
 
+$sort = $_GET['sort'] ?? 'default';
+$sortOptions = [
+    'default' => 'm.market_id ASC',
+    'name' => 'm.name ASC, m.market_id ASC',
+    'quantity_asc' => 'm.quantity ASC, m.market_id ASC',
+    'quantity_desc' => 'm.quantity DESC, m.market_id ASC',
+    'duration_asc' => 'm.rental_duration ASC, m.market_id ASC',
+    'newest' => 'm.creation_date DESC, m.market_id DESC',
+];
+
+if (!is_string($sort) || !isset($sortOptions[$sort])) {
+    http_response_code(400);
+    exit('Invalid sort option.');
+}
+
 $sql = "
     SELECT
         m.market_id,
@@ -26,11 +41,11 @@ $sql = "
 $params = [];
 if ($searchTerm !== '') {
     $sql .= "
-        WHERE m.name LIKE :name_search
+        WHERE (m.name LIKE :name_search
             OR m.description LIKE :description_search
             OR m.resource_type LIKE :resource_search
             OR c.name LIKE :category_search
-            OR p.provider_name LIKE :provider_search
+            OR p.provider_name LIKE :provider_search)
     ";
 
     $searchPattern = '%' . $searchTerm . '%';
@@ -43,7 +58,7 @@ if ($searchTerm !== '') {
     ];
 }
 
-$sql .= ' ORDER BY m.market_id';
+$sql .= ' ORDER BY ' . $sortOptions[$sort];
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $markets = $stmt->fetchAll();
@@ -71,10 +86,17 @@ $markets = $stmt->fetchAll();
                 name="q"
                 value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
             >
-            <button type="submit">Search</button>
-            <?php if ($searchTerm !== ''): ?>
-                <a href="markets.php">Clear</a>
-            <?php endif; ?>
+            <label for="sort">Sort by:</label>
+            <select id="sort" name="sort">
+                <option value="default" <?= $sort === 'default' ? 'selected' : '' ?>>Default order</option>
+                <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Name</option>
+                <option value="quantity_asc" <?= $sort === 'quantity_asc' ? 'selected' : '' ?>>Quantity: low to high</option>
+                <option value="quantity_desc" <?= $sort === 'quantity_desc' ? 'selected' : '' ?>>Quantity: high to low</option>
+                <option value="duration_asc" <?= $sort === 'duration_asc' ? 'selected' : '' ?>>Duration: shortest first</option>
+                <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest first</option>
+            </select>
+            <button type="submit">Apply</button>
+            <a href="markets.php">Clear</a>
         </form>
 
         <?php if (empty($markets)): ?>
