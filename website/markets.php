@@ -140,6 +140,7 @@ $markets = $stmt->fetchAll();
 
     <main>
         <h2>Markets</h2>
+        <p><a href="create_market.php">Create a market listing</a></p>
         <form method="get" action="markets.php">
             <label for="q">Search markets:</label>
             <input
