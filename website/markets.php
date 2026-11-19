@@ -4,6 +4,7 @@ require __DIR__ . '/db.php';
 
 $sql = "
     SELECT
+        m.market_id,
         m.name,
         m.description,
         m.resource_type,
@@ -55,7 +56,11 @@ $markets = $pdo->query($sql)->fetchAll();
                 <tbody>
                     <?php foreach ($markets as $market): ?>
                         <tr>
-                            <td><?= htmlspecialchars($market['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <a href="market.php?id=<?= (int) $market['market_id'] ?>">
+                                    <?= htmlspecialchars($market['name'], ENT_QUOTES, 'UTF-8') ?>
+                                </a>
+                            </td>
                             <td><?= htmlspecialchars($market['category_name'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($market['resource_type'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $market['quantity'] ?></td>
