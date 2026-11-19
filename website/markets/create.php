@@ -1,6 +1,6 @@
 <?php
 session_start();
-require __DIR__ . '/db.php';
+require dirname(__DIR__) . '/db.php';
 
 // Keep a per-session token to verify that listing submissions came from this form.
 if (!isset($_SESSION['csrf_token'])) {
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'provider_id' => $providerId,
         ]);
 
-        header('Location: market.php?id=' . $pdo->lastInsertId());
+        header('Location: detail.php?id=' . $pdo->lastInsertId());
         exit;
     }
 }
@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <header>
         <h1>Compute Market</h1>
-        <?php require __DIR__ . '/nav.php'; ?>
+        <?php require dirname(__DIR__) . '/nav.php'; ?>
     </header>
 
     <main>
@@ -175,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </ul>
         <?php endif; ?>
 
-        <form method="post" action="create_market.php">
+        <form method="post" action="create.php">
             <input
                 type="hidden"
                 name="csrf_token"
@@ -236,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit">Create listing</button>
         </form>
-        <p><a href="markets.php">Cancel</a></p>
+        <p><a href="index.php">Cancel</a></p>
     </main>
 </body>
 </html>

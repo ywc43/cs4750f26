@@ -1,6 +1,6 @@
 
 <?php
-require __DIR__ . '/db.php';
+require dirname(__DIR__) . '/db.php';
 
 $searchTerm = isset($_GET['q']) && is_string($_GET['q'])
     ? trim($_GET['q'])
@@ -135,13 +135,13 @@ $markets = $stmt->fetchAll();
 <body>
     <header>
         <h1>Compute Market</h1>
-        <?php require __DIR__ . '/nav.php'; ?>
+        <?php require dirname(__DIR__) . '/nav.php'; ?>
     </header>
 
     <main>
         <h2>Markets</h2>
-        <p><a href="create_market.php">Create a market listing</a></p>
-        <form method="get" action="markets.php">
+        <p><a href="create.php">Create a market listing</a></p>
+        <form method="get" action="index.php">
             <label for="q">Search markets:</label>
             <input
                 type="search"
@@ -198,7 +198,7 @@ $markets = $stmt->fetchAll();
                 <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest first</option>
             </select>
             <button type="submit">Apply</button>
-            <a href="markets.php">Clear</a>
+            <a href="index.php">Clear</a>
         </form>
 
         <?php if (empty($markets)): ?>
@@ -221,7 +221,7 @@ $markets = $stmt->fetchAll();
                     <?php foreach ($markets as $market): ?>
                         <tr>
                             <td>
-                                <a href="market.php?id=<?= (int) $market['market_id'] ?>">
+                                <a href="detail.php?id=<?= (int) $market['market_id'] ?>">
                                     <?= htmlspecialchars($market['name'], ENT_QUOTES, 'UTF-8') ?>
                                 </a>
                             </td>

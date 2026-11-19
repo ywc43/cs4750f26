@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/db.php';
+require dirname(__DIR__) . '/db.php';
 
 $marketId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if ($marketId === false || $marketId === null || $marketId < 1) {
@@ -43,7 +43,7 @@ if (!$market) {
 <body>
     <header>
         <h1>Compute Market</h1>
-        <?php require __DIR__ . '/nav.php'; ?>
+        <?php require dirname(__DIR__) . '/nav.php'; ?>
     </header>
 
     <main>
@@ -76,7 +76,7 @@ if (!$market) {
             <dt>Expires</dt>
             <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>
         </dl>
-        <p><a href="markets.php">Back to markets</a></p>
+        <p><a href="index.php">Back to markets</a></p>
     </main>
 </body>
 </html>
