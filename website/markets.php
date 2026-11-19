@@ -6,6 +6,41 @@ $searchTerm = isset($_GET['q']) && is_string($_GET['q'])
     ? trim($_GET['q'])
     : '';
 
+$categoryValue = $_GET['category'] ?? '';
+$providerValue = $_GET['provider'] ?? '';
+$resourceType = $_GET['resource_type'] ?? '';
+if (!is_string($categoryValue) || !is_string($providerValue)
+    || !is_string($resourceType)) {
+    http_response_code(400);
+    exit('Invalid market filter.');
+}
+
+$categoryId = null;
+if ($categoryValue !== '') {
+    $categoryId = filter_var(
+        $categoryValue,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+    if ($categoryId === false) {
+        http_response_code(400);
+        exit('Invalid category filter.');
+    }
+}
+
+$providerId = null;
+if ($providerValue !== '') {
+    $providerId = filter_var(
+        $providerValue,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+    if ($providerId === false) {
+        http_response_code(400);
+        exit('Invalid provider filter.');
+    }
+}
+
 $sort = $_GET['sort'] ?? 'default';
 $sortOptions = [
     'default' => 'm.market_id ASC',
@@ -20,6 +55,16 @@ if (!is_string($sort) || !isset($sortOptions[$sort])) {
     http_response_code(400);
     exit('Invalid sort option.');
 }
+
+$categories = $pdo->query(
+    'SELECT category_id, name FROM Category ORDER BY name'
+)->fetchAll();
+$providers = $pdo->query(
+    'SELECT provider_id, provider_name FROM Provider ORDER BY provider_name'
+)->fetchAll();
+$resourceTypes = $pdo->query(
+    'SELECT DISTINCT resource_type FROM Market ORDER BY resource_type'
+)->fetchAll(PDO::FETCH_COLUMN);
 
 $sql = "
     SELECT
@@ -38,10 +83,11 @@ $sql = "
     JOIN `User` AS u ON u.user_id = m.user_id
 ";
 
+$conditions = [];
 $params = [];
 if ($searchTerm !== '') {
-    $sql .= "
-        WHERE (m.name LIKE :name_search
+    $conditions[] = "
+        (m.name LIKE :name_search
             OR m.description LIKE :description_search
             OR m.resource_type LIKE :resource_search
             OR c.name LIKE :category_search
@@ -58,6 +104,22 @@ if ($searchTerm !== '') {
     ];
 }
 
+if ($categoryId !== null) {
+    $conditions[] = 'm.category_id = :category_id';
+    $params['category_id'] = $categoryId;
+}
+if ($providerId !== null) {
+    $conditions[] = 'm.provider_id = :provider_id';
+    $params['provider_id'] = $providerId;
+}
+if ($resourceType !== '') {
+    $conditions[] = 'm.resource_type = :resource_type';
+    $params['resource_type'] = $resourceType;
+}
+
+if ($conditions) {
+    $sql .= ' WHERE ' . implode(' AND ', $conditions);
+}
 $sql .= ' ORDER BY ' . $sortOptions[$sort];
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -86,6 +148,45 @@ $markets = $stmt->fetchAll();
                 name="q"
                 value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
             >
+            <label for="category">Category:</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                <?php foreach ($categories as $category): ?>
+                    <option
+                        value="<?= (int) $category['category_id'] ?>"
+                        <?= (string) $categoryId === (string) $category['category_id'] ? 'selected' : '' ?>
+                    >
+                        <?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="provider">Provider:</label>
+            <select id="provider" name="provider">
+                <option value="">All providers</option>
+                <?php foreach ($providers as $provider): ?>
+                    <option
+                        value="<?= (int) $provider['provider_id'] ?>"
+                        <?= (string) $providerId === (string) $provider['provider_id'] ? 'selected' : '' ?>
+                    >
+                        <?= htmlspecialchars($provider['provider_name'], ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="resource_type">Resource type:</label>
+            <select id="resource_type" name="resource_type">
+                <option value="">All resource types</option>
+                <?php foreach ($resourceTypes as $type): ?>
+                    <option
+                        value="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"
+                        <?= $resourceType === $type ? 'selected' : '' ?>
+                    >
+                        <?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
             <label for="sort">Sort by:</label>
             <select id="sort" name="sort">
                 <option value="default" <?= $sort === 'default' ? 'selected' : '' ?>>Default order</option>
@@ -100,7 +201,7 @@ $markets = $stmt->fetchAll();
         </form>
 
         <?php if (empty($markets)): ?>
-            <p><?= $searchTerm === '' ? 'No markets found.' : 'No markets match your search.' ?></p>
+            <p>No markets match your search and filters.</p>
         <?php else: ?>
             <table>
                 <thead>
