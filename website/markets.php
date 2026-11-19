@@ -2,6 +2,10 @@
 <?php
 require __DIR__ . '/db.php';
 
+$searchTerm = isset($_GET['q']) && is_string($_GET['q'])
+    ? trim($_GET['q'])
+    : '';
+
 $sql = "
     SELECT
         m.market_id,
@@ -17,10 +21,32 @@ $sql = "
     JOIN Category AS c ON c.category_id = m.category_id
     JOIN Provider AS p ON p.provider_id = m.provider_id
     JOIN `User` AS u ON u.user_id = m.user_id
-    ORDER BY m.market_id
 ";
 
-$markets = $pdo->query($sql)->fetchAll();
+$params = [];
+if ($searchTerm !== '') {
+    $sql .= "
+        WHERE m.name LIKE :name_search
+            OR m.description LIKE :description_search
+            OR m.resource_type LIKE :resource_search
+            OR c.name LIKE :category_search
+            OR p.provider_name LIKE :provider_search
+    ";
+
+    $searchPattern = '%' . $searchTerm . '%';
+    $params = [
+        'name_search' => $searchPattern,
+        'description_search' => $searchPattern,
+        'resource_search' => $searchPattern,
+        'category_search' => $searchPattern,
+        'provider_search' => $searchPattern,
+    ];
+}
+
+$sql .= ' ORDER BY m.market_id';
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$markets = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -37,8 +63,22 @@ $markets = $pdo->query($sql)->fetchAll();
 
     <main>
         <h2>Markets</h2>
+        <form method="get" action="markets.php">
+            <label for="q">Search markets:</label>
+            <input
+                type="search"
+                id="q"
+                name="q"
+                value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
+            >
+            <button type="submit">Search</button>
+            <?php if ($searchTerm !== ''): ?>
+                <a href="markets.php">Clear</a>
+            <?php endif; ?>
+        </form>
+
         <?php if (empty($markets)): ?>
-            <p>No markets found.</p>
+            <p><?= $searchTerm === '' ? 'No markets found.' : 'No markets match your search.' ?></p>
         <?php else: ?>
             <table>
                 <thead>
