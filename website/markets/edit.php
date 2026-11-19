@@ -176,6 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Market - Compute Market</title>
+    <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
     <header>
@@ -193,7 +194,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </ul>
         <?php endif; ?>
 
-        <form method="post" action="edit.php?id=<?= (int) $marketId ?>">
+        <form class="market-form" method="post" action="edit.php?id=<?= (int) $marketId ?>">
             <input
                 type="hidden"
                 name="csrf_token"

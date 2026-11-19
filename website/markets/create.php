@@ -158,6 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Market - Compute Market</title>
+    <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
     <header>
@@ -175,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </ul>
         <?php endif; ?>
 
-        <form method="post" action="create.php">
+        <form class="market-form" method="post" action="create.php">
             <input
                 type="hidden"
                 name="csrf_token"

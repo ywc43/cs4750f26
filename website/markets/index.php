@@ -131,6 +131,7 @@ $markets = $stmt->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Markets - Compute Market</title>
+    <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
     <header>
@@ -144,7 +145,7 @@ $markets = $stmt->fetchAll();
             <p>Listing deleted.</p>
         <?php endif; ?>
         <p><a href="create.php">Create a market listing</a></p>
-        <form method="get" action="index.php">
+        <form class="market-filters" method="get" action="index.php">
             <label for="q">Search markets:</label>
             <input
                 type="search"
