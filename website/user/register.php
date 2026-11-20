@@ -1,4 +1,6 @@
 <?php
+require __DIR__ . '/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
 
 $values = ['username' => '', 'email' => '', 'role' => ''];

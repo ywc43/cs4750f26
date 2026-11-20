@@ -1,5 +1,6 @@
-
 <?php
+require dirname(__DIR__) . '/user/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
 
 $searchTerm = isset($_GET['q']) && is_string($_GET['q'])

@@ -1,4 +1,7 @@
-
+<?php
+require __DIR__ . '/user/auth.php';
+startUserSession();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
