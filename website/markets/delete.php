@@ -26,7 +26,7 @@ if ($marketId === false || $marketId === null) {
     exit('Invalid market ID.');
 }
 
-$userId = requireSeller($pdo);
+$userId = requireLogin();
 $stmt = $pdo->prepare(
     'SELECT market_id FROM Market WHERE market_id = :market_id AND user_id = :user_id'
 );

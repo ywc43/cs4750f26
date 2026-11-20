@@ -2,7 +2,7 @@
 require dirname(__DIR__) . '/user/auth.php';
 startUserSession();
 require dirname(__DIR__) . '/db.php';
-$userId = requireSeller($pdo);
+$userId = requireLogin();
 
 $marketId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if ($marketId === false || $marketId === null || $marketId < 1) {

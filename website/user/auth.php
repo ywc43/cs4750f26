@@ -25,17 +25,26 @@ function userHasRole(PDO $pdo, array $roles): bool
     return in_array($stmt->fetchColumn(), $roles, true);
 }
 
-function requireSeller(PDO $pdo): int
+function requireLogin(): int
 {
     $userId = $_SESSION['user_id'] ?? null;
     if (!is_int($userId) || $userId < 1) {
-        header('Location: ../user/login.php');
+        $loginPage = strpos($_SERVER['SCRIPT_NAME'], '/user/') === false
+            ? '../user/login.php'
+            : 'login.php';
+        header('Location: ' . $loginPage);
         exit;
     }
 
+    return $userId;
+}
+
+function requireSeller(PDO $pdo): int
+{
+    $userId = requireLogin();
     if (!userHasRole($pdo, ['seller', 'both'])) {
         http_response_code(403);
-        exit('Only sellers can manage marketplace listings.');
+        exit('Only seller and both-role accounts can create listings.');
     }
 
     return $userId;

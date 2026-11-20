@@ -21,8 +21,7 @@ $stmt = $pdo->prepare("
         m.user_id,
         c.name AS category_name,
         p.provider_name,
-        u.username AS seller_name,
-        u.role AS seller_role
+        u.username AS seller_name
     FROM Market AS m
     JOIN Category AS c ON c.category_id = m.category_id
     JOIN Provider AS p ON p.provider_id = m.provider_id
@@ -38,8 +37,7 @@ if (!$market) {
 }
 
 $canManage = isset($_SESSION['user_id'])
-    && (int) $_SESSION['user_id'] === (int) $market['user_id']
-    && in_array($market['seller_role'], ['seller', 'both'], true);
+    && (int) $_SESSION['user_id'] === (int) $market['user_id'];
 if ($canManage && !isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
