@@ -14,3 +14,29 @@ function startUserSession(): void
         session_start();
     }
 }
+
+function userHasRole(PDO $pdo, array $roles): bool
+{
+    $userId = $_SESSION['user_id'] ?? null;
+    if (!is_int($userId) || $userId < 1) return false;
+
+    $stmt = $pdo->prepare('SELECT role FROM `User` WHERE user_id = :user_id');
+    $stmt->execute(['user_id' => $userId]);
+    return in_array($stmt->fetchColumn(), $roles, true);
+}
+
+function requireSeller(PDO $pdo): int
+{
+    $userId = $_SESSION['user_id'] ?? null;
+    if (!is_int($userId) || $userId < 1) {
+        header('Location: ../user/login.php');
+        exit;
+    }
+
+    if (!userHasRole($pdo, ['seller', 'both'])) {
+        http_response_code(403);
+        exit('Only sellers can manage marketplace listings.');
+    }
+
+    return $userId;
+}

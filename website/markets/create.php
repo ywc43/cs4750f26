@@ -1,6 +1,8 @@
 <?php
-session_start();
+require dirname(__DIR__) . '/user/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
+$userId = requireSeller($pdo);
 
 // Keep a per-session token to verify that listing submissions came from this form.
 if (!isset($_SESSION['csrf_token'])) {
@@ -142,8 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'creation_date' => (new DateTime())->format('Y-m-d H:i:s'),
             'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
             'category_id' => $categoryId,
-            // Temporary demo seller; use the authenticated user's ID after login is implemented.
-            'user_id' => 3,
+            'user_id' => $userId,
             'provider_id' => $providerId,
         ]);
 

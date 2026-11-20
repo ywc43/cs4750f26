@@ -1,6 +1,8 @@
 <?php
-session_start();
+require dirname(__DIR__) . '/user/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
+$userId = requireSeller($pdo);
 
 $marketId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if ($marketId === false || $marketId === null || $marketId < 1) {
@@ -8,8 +10,6 @@ if ($marketId === false || $marketId === null || $marketId < 1) {
     exit('Invalid market ID.');
 }
 
-// Temporary shared demo identity; replace with the session user ID after login is added.
-$demoUserId = 3;
 $stmt = $pdo->prepare("
     SELECT
         name,
@@ -25,13 +25,13 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([
     'market_id' => $marketId,
-    'user_id' => $demoUserId,
+    'user_id' => $userId,
 ]);
 $market = $stmt->fetch();
 
 if (!$market) {
     http_response_code(404);
-    exit('Market not found or not editable by the demo user.');
+    exit('Market not found or not editable by you.');
 }
 
 if (!isset($_SESSION['csrf_token'])) {
@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'category_id' => $categoryId,
             'provider_id' => $providerId,
             'market_id' => $marketId,
-            'user_id' => $demoUserId,
+            'user_id' => $userId,
         ]);
 
         header('Location: detail.php?id=' . $marketId);

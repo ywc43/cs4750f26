@@ -66,6 +66,7 @@ $providers = $pdo->query(
 $resourceTypes = $pdo->query(
     'SELECT DISTINCT resource_type FROM Market ORDER BY resource_type'
 )->fetchAll(PDO::FETCH_COLUMN);
+$canCreateMarket = userHasRole($pdo, ['seller', 'both']);
 
 $sql = "
     SELECT
@@ -145,7 +146,9 @@ $markets = $stmt->fetchAll();
         <?php if (isset($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
             <p>Listing deleted.</p>
         <?php endif; ?>
-        <p><a href="create.php">Create a market listing</a></p>
+        <?php if ($canCreateMarket): ?>
+            <p><a href="create.php">Create a market listing</a></p>
+        <?php endif; ?>
         <form class="market-filters" method="get" action="index.php">
             <label for="q">Search markets:</label>
             <input
