@@ -78,7 +78,11 @@ if ($canManage && !isset($_SESSION['csrf_token'])) {
             <dd><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></dd>
 
             <dt>Seller</dt>
-            <dd><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd>
+                <a href="../user/public_profile.php?id=<?= (int) $market['user_id'] ?>">
+                    <?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?>
+                </a>
+            </dd>
 
             <dt>Created</dt>
             <dd><?= htmlspecialchars($market['creation_date'], ENT_QUOTES, 'UTF-8') ?></dd>

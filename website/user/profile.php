@@ -147,15 +147,8 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </ul>
         <?php endif; ?>
 
-        <h3>Account Information</h3>
-        <dl>
-            <dt>Username</dt><dd><?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?></dd>
-            <dt>Email</dt><dd><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></dd>
-            <dt>Joined</dt><dd><?= htmlspecialchars($user['join_date'], ENT_QUOTES, 'UTF-8') ?></dd>
-            <dt>Role</dt><dd><?= htmlspecialchars(ucfirst($user['role']), ENT_QUOTES, 'UTF-8') ?></dd>
-        </dl>
-
-        <h3>Edit Profile</h3>
+        <p>Member since <?= htmlspecialchars(date('F j, Y', strtotime($user['join_date'])), ENT_QUOTES, 'UTF-8') ?></p>
+        <h3>Account Settings</h3>
         <form class="register-form" method="post" action="profile.php">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
             <div class="mb-3">

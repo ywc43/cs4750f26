@@ -78,7 +78,8 @@ $sql = "
         m.rental_duration,
         c.name AS category_name,
         p.provider_name,
-        u.username AS seller_name
+        u.username AS seller_name,
+        u.user_id AS seller_id
     FROM Market AS m
     JOIN Category AS c ON c.category_id = m.category_id
     JOIN Provider AS p ON p.provider_id = m.provider_id
@@ -238,7 +239,7 @@ $markets = $stmt->fetchAll();
                             <td><?= (int) $market['quantity'] ?></td>
                             <td><?= (int) $market['rental_duration'] ?></td>
                             <td><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><a href="../user/public_profile.php?id=<?= (int) $market['seller_id'] ?>"><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></a></td>
                             <td><?= htmlspecialchars($market['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                         </tr>
                     <?php endforeach; ?>
