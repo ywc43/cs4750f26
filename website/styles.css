@@ -20,8 +20,18 @@ header h1 {
 }
 
 nav a {
-    margin-right: 0.6rem;
+    display: inline-block;
+    margin: 0 0.25rem 0 0;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
     color: white;
+    text-decoration: none;
+}
+
+nav a:hover,
+nav a:focus-visible {
+    background: rgba(255, 255, 255, 0.15);
+    text-decoration: underline;
 }
 
 main {
@@ -33,9 +43,27 @@ main {
     border-radius: 0.5rem;
 }
 
+h1,
+h2,
+h3 {
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    line-height: inherit;
+}
+
+h1 {
+    font-size: 2em;
+}
+
 h2 {
-    margin-top: 0;
+    margin: 0 0 0.83em;
+    font-size: 1.5em;
     color: #17365d;
+}
+
+h3 {
+    margin: 1em 0;
+    font-size: 1.17em;
 }
 
 button,
@@ -54,8 +82,32 @@ button {
     cursor: pointer;
 }
 
-button:hover {
+.button-link {
+    display: inline-block;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.25rem;
+    background: #145da0;
+    color: white;
+    text-decoration: none;
+}
+
+button:hover,
+.button-link:hover,
+.button-link:focus-visible {
     background: #0e477c;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background-color: #145da0;
+    border-color: #145da0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background-color: #0e477c;
+    border-color: #0e477c;
 }
 
 input,
@@ -83,6 +135,10 @@ textarea {
     align-items: center;
     gap: 0.75rem 1rem;
     max-width: 700px;
+}
+
+.register-form {
+    max-width: 520px;
 }
 
 .market-form input[type="hidden"] {
@@ -115,6 +171,14 @@ td {
 th {
     background: #eaf0f6;
     color: #17365d;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tbody tr:hover {
+    background: #eef4fa;
 }
 
 dl {

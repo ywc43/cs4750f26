@@ -1,5 +1,6 @@
-
 <?php
+require dirname(__DIR__) . '/user/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
 
 $searchTerm = isset($_GET['q']) && is_string($_GET['q'])
@@ -65,6 +66,7 @@ $providers = $pdo->query(
 $resourceTypes = $pdo->query(
     'SELECT DISTINCT resource_type FROM Market ORDER BY resource_type'
 )->fetchAll(PDO::FETCH_COLUMN);
+$canCreateMarket = userHasRole($pdo, ['seller', 'both']);
 
 $sql = "
     SELECT
@@ -76,7 +78,8 @@ $sql = "
         m.rental_duration,
         c.name AS category_name,
         p.provider_name,
-        u.username AS seller_name
+        u.username AS seller_name,
+        u.user_id AS seller_id
     FROM Market AS m
     JOIN Category AS c ON c.category_id = m.category_id
     JOIN Provider AS p ON p.provider_id = m.provider_id
@@ -144,7 +147,9 @@ $markets = $stmt->fetchAll();
         <?php if (isset($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
             <p>Listing deleted.</p>
         <?php endif; ?>
-        <p><a href="create.php">Create a market listing</a></p>
+        <?php if ($canCreateMarket): ?>
+            <p><a class="button-link" href="create.php">Create a market listing</a></p>
+        <?php endif; ?>
         <form class="market-filters" method="get" action="index.php">
             <label for="q">Search markets:</label>
             <input
@@ -153,8 +158,9 @@ $markets = $stmt->fetchAll();
                 name="q"
                 value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
             >
+            <button type="submit">Search</button>
             <label for="category">Category:</label>
-            <select id="category" name="category">
+            <select id="category" name="category" onchange="this.form.submit()">
                 <option value="">All categories</option>
                 <?php foreach ($categories as $category): ?>
                     <option
@@ -167,7 +173,7 @@ $markets = $stmt->fetchAll();
             </select>
 
             <label for="provider">Provider:</label>
-            <select id="provider" name="provider">
+            <select id="provider" name="provider" onchange="this.form.submit()">
                 <option value="">All providers</option>
                 <?php foreach ($providers as $provider): ?>
                     <option
@@ -180,7 +186,7 @@ $markets = $stmt->fetchAll();
             </select>
 
             <label for="resource_type">Resource type:</label>
-            <select id="resource_type" name="resource_type">
+            <select id="resource_type" name="resource_type" onchange="this.form.submit()">
                 <option value="">All resource types</option>
                 <?php foreach ($resourceTypes as $type): ?>
                     <option
@@ -193,7 +199,7 @@ $markets = $stmt->fetchAll();
             </select>
 
             <label for="sort">Sort by:</label>
-            <select id="sort" name="sort">
+            <select id="sort" name="sort" onchange="this.form.submit()">
                 <option value="default" <?= $sort === 'default' ? 'selected' : '' ?>>Default order</option>
                 <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Name</option>
                 <option value="quantity_asc" <?= $sort === 'quantity_asc' ? 'selected' : '' ?>>Quantity: low to high</option>
@@ -201,8 +207,7 @@ $markets = $stmt->fetchAll();
                 <option value="duration_asc" <?= $sort === 'duration_asc' ? 'selected' : '' ?>>Duration: shortest first</option>
                 <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest first</option>
             </select>
-            <button type="submit">Apply</button>
-            <a href="index.php">Clear</a>
+            <a class="button-link" href="index.php">Clear</a>
         </form>
 
         <?php if (empty($markets)): ?>
@@ -234,7 +239,7 @@ $markets = $stmt->fetchAll();
                             <td><?= (int) $market['quantity'] ?></td>
                             <td><?= (int) $market['rental_duration'] ?></td>
                             <td><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><a href="../user/public_profile.php?id=<?= (int) $market['seller_id'] ?>"><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></a></td>
                             <td><?= htmlspecialchars($market['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                         </tr>
                     <?php endforeach; ?>

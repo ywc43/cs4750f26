@@ -1,5 +1,6 @@
 <?php
-session_start();
+require dirname(__DIR__) . '/user/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -25,18 +26,17 @@ if ($marketId === false || $marketId === null) {
     exit('Invalid market ID.');
 }
 
-// Temporary shared demo identity; replace with the session user ID after login is added.
-$demoUserId = 3;
+$userId = requireLogin();
 $stmt = $pdo->prepare(
     'SELECT market_id FROM Market WHERE market_id = :market_id AND user_id = :user_id'
 );
 $stmt->execute([
     'market_id' => $marketId,
-    'user_id' => $demoUserId,
+    'user_id' => $userId,
 ]);
 if (!$stmt->fetch()) {
     http_response_code(404);
-    exit('Market not found or not deletable by the demo user.');
+    exit('Market not found or not deletable by you.');
 }
 
 $referenceStmt = $pdo->prepare("
@@ -62,7 +62,7 @@ $deleteStmt = $pdo->prepare(
 );
 $deleteStmt->execute([
     'market_id' => $marketId,
-    'user_id' => $demoUserId,
+    'user_id' => $userId,
 ]);
 
 if ($deleteStmt->rowCount() !== 1) {

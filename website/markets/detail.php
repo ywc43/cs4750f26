@@ -1,5 +1,6 @@
 <?php
-session_start();
+require dirname(__DIR__) . '/user/auth.php';
+startUserSession();
 require dirname(__DIR__) . '/db.php';
 
 $marketId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -35,7 +36,9 @@ if (!$market) {
     exit('Market not found.');
 }
 
-if ((int) $market['user_id'] === 3 && !isset($_SESSION['csrf_token'])) {
+$canManage = isset($_SESSION['user_id'])
+    && (int) $_SESSION['user_id'] === (int) $market['user_id'];
+if ($canManage && !isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 ?>
@@ -75,7 +78,11 @@ if ((int) $market['user_id'] === 3 && !isset($_SESSION['csrf_token'])) {
             <dd><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></dd>
 
             <dt>Seller</dt>
-            <dd><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd>
+                <a href="../user/public_profile.php?id=<?= (int) $market['user_id'] ?>">
+                    <?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?>
+                </a>
+            </dd>
 
             <dt>Created</dt>
             <dd><?= htmlspecialchars($market['creation_date'], ENT_QUOTES, 'UTF-8') ?></dd>
@@ -83,8 +90,8 @@ if ((int) $market['user_id'] === 3 && !isset($_SESSION['csrf_token'])) {
             <dt>Expires</dt>
             <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>
         </dl>
-        <?php if ((int) $market['user_id'] === 3): ?>
-            <p><a href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
+        <?php if ($canManage): ?>
+            <p><a class="button-link" href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
             <form method="post" action="delete.php" onsubmit="return confirm('Delete this listing?');">
                 <input type="hidden" name="market_id" value="<?= (int) $marketId ?>">
                 <input
@@ -95,7 +102,7 @@ if ((int) $market['user_id'] === 3 && !isset($_SESSION['csrf_token'])) {
                 <button type="submit">Delete this listing</button>
             </form>
         <?php endif; ?>
-        <p><a href="index.php">Back to markets</a></p>
+        <p><a class="button-link" href="index.php">Back to markets</a></p>
     </main>
 </body>
 </html>
