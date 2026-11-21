@@ -1,0 +1,154 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    color: #263445;
+    font: 16px/1.5 Arial, sans-serif;
+}
+
+header {
+    padding: 1rem max(1rem, calc((100% - 1100px) / 2));
+    background: #17365d;
+    color: white;
+}
+
+header h1 {
+    margin: 0 0 0.5rem;
+}
+
+nav a {
+    margin-right: 0.6rem;
+    color: white;
+}
+
+main {
+    width: min(1100px, calc(100% - 2rem));
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: white;
+    border: 1px solid #dbe2ea;
+    border-radius: 0.5rem;
+}
+
+h2 {
+    margin-top: 0;
+    color: #17365d;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    padding: 0.5rem 0.8rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: #145da0;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0e477c;
+}
+
+input,
+select,
+textarea {
+    max-width: 100%;
+    padding: 0.45rem;
+    border: 1px solid #aeb9c6;
+    border-radius: 0.25rem;
+}
+
+.market-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #f3f6fa;
+}
+
+.market-form {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 1rem;
+    max-width: 700px;
+}
+
+.market-form input[type="hidden"] {
+    display: none;
+}
+
+.market-form textarea {
+    min-height: 6rem;
+}
+
+.market-form button {
+    grid-column: 2;
+    justify-self: start;
+}
+
+table {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.6rem;
+    border-bottom: 1px solid #dbe2ea;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #eaf0f6;
+    color: #17365d;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+}
+
+dt {
+    font-weight: bold;
+}
+
+dd {
+    margin: 0;
+}
+
+@media (max-width: 650px) {
+    main {
+        width: calc(100% - 1rem);
+        margin: 0.5rem auto;
+        padding: 1rem;
+    }
+
+    .market-form,
+    dl {
+        grid-template-columns: 1fr;
+    }
+
+    .market-form button {
+        grid-column: 1;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+}
