@@ -255,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit">Save changes</button>
         </form>
-        <p><a href="detail.php?id=<?= (int) $marketId ?>">Cancel</a></p>
+        <p><a class="button-link" href="detail.php?id=<?= (int) $marketId ?>">Cancel</a></p>
     </main>
 </body>
 </html>

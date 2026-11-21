@@ -91,7 +91,7 @@ if ($canManage && !isset($_SESSION['csrf_token'])) {
             <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>
         </dl>
         <?php if ($canManage): ?>
-            <p><a href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
+            <p><a class="button-link" href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
             <form method="post" action="delete.php" onsubmit="return confirm('Delete this listing?');">
                 <input type="hidden" name="market_id" value="<?= (int) $marketId ?>">
                 <input
@@ -102,7 +102,7 @@ if ($canManage && !isset($_SESSION['csrf_token'])) {
                 <button type="submit">Delete this listing</button>
             </form>
         <?php endif; ?>
-        <p><a href="index.php">Back to markets</a></p>
+        <p><a class="button-link" href="index.php">Back to markets</a></p>
     </main>
 </body>
 </html>

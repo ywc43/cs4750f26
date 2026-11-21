@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit">Create listing</button>
         </form>
-        <p><a href="index.php">Cancel</a></p>
+        <p><a class="button-link" href="index.php">Cancel</a></p>
     </main>
 </body>
 </html>

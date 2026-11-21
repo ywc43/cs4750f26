@@ -65,7 +65,7 @@ $markets = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </tbody>
             </table>
         <?php endif; ?>
-        <p><a href="../markets/index.php">Back to markets</a></p>
+        <p><a class="button-link" href="../markets/index.php">Back to markets</a></p>
     </main>
 </body>
 </html>
