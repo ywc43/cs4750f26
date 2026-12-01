@@ -93,6 +93,25 @@ CREATE TABLE Market (
 );
 
 
+DELIMITER //
+CREATE TRIGGER trg_market_seller_before_insert
+BEFORE INSERT ON Market
+FOR EACH ROW
+BEGIN
+    DECLARE owner_role VARCHAR(20);
+
+    SELECT role
+    INTO owner_role
+    FROM `User`
+    WHERE user_id = NEW.user_id;
+
+    IF owner_role IS NULL OR owner_role NOT IN ('seller', 'both') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Market owner must have a seller role';
+    END IF;
+END//
+DELIMITER ;
+
 
 -- Table 5: Order
 CREATE TABLE `Order` (
