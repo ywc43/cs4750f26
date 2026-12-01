@@ -35,6 +35,8 @@ CREATE TABLE `User` (
     join_date DATETIME NOT NULL,
     role VARCHAR(20) NOT NULL,
 
+    CONSTRAINT chk_user_role
+        CHECK (role IN ('buyer', 'seller', 'both')),
     PRIMARY KEY (user_id)
 );
 
@@ -71,6 +73,12 @@ CREATE TABLE Market (
     user_id INT NOT NULL,
     provider_id INT NOT NULL,
 
+    CONSTRAINT chk_market_valid_listing
+        CHECK (
+            quantity > 0
+            AND rental_duration > 0
+            AND expiration_date > creation_date
+        ),
     PRIMARY KEY (market_id),
 
     FOREIGN KEY (category_id)
