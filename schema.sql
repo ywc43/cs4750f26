@@ -35,6 +35,8 @@ CREATE TABLE `User` (
     join_date DATETIME NOT NULL,
     role VARCHAR(20) NOT NULL,
 
+    CONSTRAINT chk_user_role
+        CHECK (role IN ('buyer', 'seller', 'both')),
     PRIMARY KEY (user_id)
 );
 
@@ -71,6 +73,12 @@ CREATE TABLE Market (
     user_id INT NOT NULL,
     provider_id INT NOT NULL,
 
+    CONSTRAINT chk_market_valid_listing
+        CHECK (
+            quantity > 0
+            AND rental_duration > 0
+            AND expiration_date > creation_date
+        ),
     PRIMARY KEY (market_id),
 
     FOREIGN KEY (category_id)
@@ -84,6 +92,25 @@ CREATE TABLE Market (
 
 );
 
+
+DELIMITER //
+CREATE TRIGGER trg_market_seller_before_insert
+BEFORE INSERT ON Market
+FOR EACH ROW
+BEGIN
+    DECLARE owner_role VARCHAR(20);
+
+    SELECT role
+    INTO owner_role
+    FROM `User`
+    WHERE user_id = NEW.user_id;
+
+    IF owner_role IS NULL OR owner_role NOT IN ('seller', 'both') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Market owner must have a seller role';
+    END IF;
+END//
+DELIMITER ;
 
 
 -- Table 5: Order
