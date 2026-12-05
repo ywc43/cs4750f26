@@ -15,6 +15,9 @@ $categories = $pdo->query(
 $providers = $pdo->query(
     'SELECT provider_id, provider_name FROM Provider ORDER BY provider_name'
 )->fetchAll();
+$tags = $pdo->query(
+    'SELECT tag_id, tag_name FROM Tag ORDER BY tag_name'
+)->fetchAll();
 $resourceTypes = [
     'gpu' => 'GPU',
     'cpu' => 'CPU',
@@ -35,6 +38,7 @@ $values = [
     'provider_id' => '',
 ];
 $errors = [];
+$selectedTagIds = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($values as $field => $default) {
@@ -44,6 +48,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             continue;
         }
         $values[$field] = trim($postedValue);
+    }
+
+    $selectedTagIds = [];
+    $submittedTagIds = $_POST['tag_ids'] ?? [];
+    if (!is_array($submittedTagIds)) {
+        $errors[] = 'Select valid tags.';
+    } else {
+        $tagIds = array_map('intval', array_column($tags, 'tag_id'));
+        $invalidTag = false;
+        foreach ($submittedTagIds as $submittedTagId) {
+            $tagId = is_string($submittedTagId)
+                ? filter_var($submittedTagId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                : false;
+            if ($tagId === false || !in_array($tagId, $tagIds, true)) {
+                $invalidTag = true;
+                continue;
+            }
+            if (!in_array($tagId, $selectedTagIds, true)) {
+                $selectedTagIds[] = $tagId;
+            }
+        }
+        if ($invalidTag) {
+            $errors[] = 'Select valid tags.';
+        }
     }
 
     $csrfToken = $_POST['csrf_token'] ?? '';
@@ -110,46 +138,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $stmt = $pdo->prepare("
-            INSERT INTO Market (
-                name,
-                description,
-                resource_type,
-                quantity,
-                rental_duration,
-                creation_date,
-                expiration_date,
-                category_id,
-                user_id,
-                provider_id
-            ) VALUES (
-                :name,
-                :description,
-                :resource_type,
-                :quantity,
-                :rental_duration,
-                :creation_date,
-                :expiration_date,
-                :category_id,
-                :user_id,
-                :provider_id
-            )
-        ");
-        $stmt->execute([
-            'name' => $values['name'],
-            'description' => $values['description'] === '' ? null : $values['description'],
-            'resource_type' => $values['resource_type'],
-            'quantity' => $quantity,
-            'rental_duration' => $rentalDuration,
-            'creation_date' => (new DateTime())->format('Y-m-d H:i:s'),
-            'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
-            'category_id' => $categoryId,
-            'user_id' => $userId,
-            'provider_id' => $providerId,
-        ]);
+        try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("
+                INSERT INTO Market (
+                    name,
+                    description,
+                    resource_type,
+                    quantity,
+                    rental_duration,
+                    creation_date,
+                    expiration_date,
+                    category_id,
+                    user_id,
+                    provider_id
+                ) VALUES (
+                    :name,
+                    :description,
+                    :resource_type,
+                    :quantity,
+                    :rental_duration,
+                    :creation_date,
+                    :expiration_date,
+                    :category_id,
+                    :user_id,
+                    :provider_id
+                )
+            ");
+            $stmt->execute([
+                'name' => $values['name'],
+                'description' => $values['description'] === '' ? null : $values['description'],
+                'resource_type' => $values['resource_type'],
+                'quantity' => $quantity,
+                'rental_duration' => $rentalDuration,
+                'creation_date' => (new DateTime())->format('Y-m-d H:i:s'),
+                'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
+                'category_id' => $categoryId,
+                'user_id' => $userId,
+                'provider_id' => $providerId,
+            ]);
 
-        header('Location: detail.php?id=' . $pdo->lastInsertId());
-        exit;
+            $marketId = (int) $pdo->lastInsertId();
+            $tagStmt = $pdo->prepare(
+                'INSERT INTO MarketTag (market_id, tag_id) VALUES (:market_id, :tag_id)'
+            );
+            foreach ($selectedTagIds as $tagId) {
+                $tagStmt->execute(['market_id' => $marketId, 'tag_id' => $tagId]);
+            }
+            $pdo->commit();
+
+            header('Location: detail.php?id=' . $marketId);
+            exit;
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log($e->getMessage());
+            $errors[] = 'Unable to create listing. Please try again.';
+        }
     }
 }
 ?>
@@ -235,6 +281,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </option>
                 <?php endforeach; ?>
             </select>
+
+            <fieldset class="tag-options">
+                <legend>Tags (optional)</legend>
+                <div>
+                    <?php foreach ($tags as $tag): ?>
+                        <label>
+                            <input type="checkbox" name="tag_ids[]"
+                                value="<?= (int) $tag['tag_id'] ?>"
+                                <?= in_array((int) $tag['tag_id'], $selectedTagIds, true) ? 'checked' : '' ?>>
+                            <?= htmlspecialchars($tag['tag_name'], ENT_QUOTES, 'UTF-8') ?>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
 
             <button type="submit">Create listing</button>
         </form>
