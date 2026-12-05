@@ -1,5 +1,5 @@
 <?php
-require dirname(__DIR__) . '/user/auth.php';
+require_once dirname(__DIR__) . '/user/auth.php';
 startUserSession();
 
 require dirname(__DIR__) . '/db.php';
@@ -7,7 +7,6 @@ require dirname(__DIR__) . '/db.php';
 $userId = requireLogin();
 
 
-require dirname(__DIR__) . '/user/auth.php';
 
 
 // Only accept POST requests

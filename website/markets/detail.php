@@ -36,6 +36,36 @@ if (!$market) {
     exit('Market not found.');
 }
 
+// Retrieve reviews for the current market listing
+$reviewStmt = $pdo->prepare("
+    SELECT
+        r.rating,
+        r.comment,
+        r.review_datetime,
+        u.username
+    FROM MarketReview AS r
+    JOIN `User` AS u ON r.user_id = u.user_id
+    WHERE r.market_id = :market_id
+    ORDER BY r.review_datetime DESC
+");
+
+$reviewStmt->execute(['market_id' => $marketId]);
+$reviews = $reviewStmt->fetchAll();
+
+// Calculate average rating and total number of reviews
+$ratingStmt = $pdo->prepare("
+    SELECT
+        AVG(rating) AS average_rating,
+        COUNT(*) AS total_reviews
+    FROM MarketReview
+    WHERE market_id = :market_id
+");
+
+$ratingStmt->execute(['market_id' => $marketId]);
+$ratingSummary = $ratingStmt->fetch();
+
+
+
 $canManage = isset($_SESSION['user_id'])
     && (int) $_SESSION['user_id'] === (int) $market['user_id'];
 
@@ -113,7 +143,87 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
                 <button type="submit">Delete this listing</button>
             </form>
         <?php endif; ?>
+        <!-- <p><a class="button-link" href="index.php">Back to markets</a></p> -->
+    
+
+
+
+        <hr>
+
+
+        <h2>Market Reviews</h2>
+
+
+        <?php if ($ratingSummary['total_reviews'] > 0): ?>
+            <p>
+                <strong>Average Rating:</strong>
+                <?= number_format((float) $ratingSummary['average_rating'], 2) ?>/5
+            </p>
+            <p>
+                Total Reviews: <?= (int) $ratingSummary['total_reviews'] ?>
+            </p>
+        <?php else: ?>
+            <p>This listing has not been rated yet.</p>
+        <?php endif; ?>
+
+
+
+
+
+
+        <?php if (empty($reviews)): ?>
+            <p>No reviews yet.</p>
+        <?php else: ?>
+            <?php foreach ($reviews as $review): ?>
+                <div class="review">
+                    <p>
+                        <strong>
+                            <?= htmlspecialchars($review['username'], ENT_QUOTES, 'UTF-8') ?>
+                        </strong>
+                    </p>
+                    <p>Rating: <?= (int) $review['rating'] ?>/5</p>
+                    <p>
+                        <?= htmlspecialchars($review['comment'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+                    <p>
+                        <?= htmlspecialchars($review['review_datetime'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+                </div>
+                <hr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+
+
+
+
+        <h2>Write a Review</h2>
+
+        <?php if (isset($_SESSION['user_id'])): ?>
+            <form method="post" action="../reviews/create.php">
+                <input type="hidden" name="market_id"
+                    value="<?= (int) $marketId ?>">
+                <input type="hidden" name="csrf_token"
+                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <label for="rating">Rating:</label>
+                <select name="rating" id="rating" required>
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Good</option>
+                    <option value="3">3 - Average</option>
+                    <option value="2">2 - Poor</option>
+                    <option value="1">1 - Terrible</option>
+                </select>
+
+                <label for="comment">Comment:</label>
+                <textarea name="comment" id="comment" rows="4"></textarea>
+
+                <button type="submit">Submit Review</button>
+            </form>
+        <?php else: ?>
+            <p><a href="../user/login.php">Log in</a> to write a review.</p>
+        <?php endif; ?>
         <p><a class="button-link" href="index.php">Back to markets</a></p>
+    
+    
     </main>
 </body>
 </html>
