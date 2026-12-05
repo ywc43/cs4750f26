@@ -38,10 +38,21 @@ if (!$market) {
 
 $canManage = isset($_SESSION['user_id'])
     && (int) $_SESSION['user_id'] === (int) $market['user_id'];
-if ($canManage && !isset($_SESSION['csrf_token'])) {
+
+// Generate CSRF token for logged-in users
+// so that every logged-in user can receive a CSRF token, allowing them to securely submit reviews;
+// previously, it was only the listing owner 
+if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
+
+// if ($canManage && !isset($_SESSION['csrf_token'])) {
+//     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+// }
+
 ?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
