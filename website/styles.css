@@ -145,6 +145,26 @@ textarea {
     display: none;
 }
 
+.market-form .tag-options {
+    grid-column: 1 / -1;
+}
+
+.market-form .tag-options > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+.market-form .tag-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.market-form .tag-options input {
+    padding: 0;
+}
+
 .market-form textarea {
     min-height: 6rem;
 }

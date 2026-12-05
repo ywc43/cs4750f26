@@ -15,6 +15,9 @@ $categories = $pdo->query(
 $providers = $pdo->query(
     'SELECT provider_id, provider_name FROM Provider ORDER BY provider_name'
 )->fetchAll();
+$tags = $pdo->query(
+    'SELECT tag_id, tag_name FROM Tag ORDER BY tag_name'
+)->fetchAll();
 $resourceTypes = [
     'gpu' => 'GPU',
     'cpu' => 'CPU',
@@ -35,6 +38,7 @@ $values = [
     'provider_id' => '',
 ];
 $errors = [];
+$selectedTagIds = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($values as $field => $default) {
@@ -235,6 +239,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </option>
                 <?php endforeach; ?>
             </select>
+
+            <fieldset class="tag-options">
+                <legend>Tags (optional)</legend>
+                <div>
+                    <?php foreach ($tags as $tag): ?>
+                        <label>
+                            <input type="checkbox" name="tag_ids[]"
+                                value="<?= (int) $tag['tag_id'] ?>"
+                                <?= in_array((int) $tag['tag_id'], $selectedTagIds, true) ? 'checked' : '' ?>>
+                            <?= htmlspecialchars($tag['tag_name'], ENT_QUOTES, 'UTF-8') ?>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
 
             <button type="submit">Create listing</button>
         </form>

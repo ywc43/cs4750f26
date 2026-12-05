@@ -44,6 +44,14 @@ $categories = $pdo->query(
 $providers = $pdo->query(
     'SELECT provider_id, provider_name FROM Provider ORDER BY provider_name'
 )->fetchAll();
+$tags = $pdo->query(
+    'SELECT tag_id, tag_name FROM Tag ORDER BY tag_name'
+)->fetchAll();
+$tagStmt = $pdo->prepare(
+    'SELECT tag_id FROM MarketTag WHERE market_id = :market_id'
+);
+$tagStmt->execute(['market_id' => $marketId]);
+$selectedTagIds = array_map('intval', $tagStmt->fetchAll(PDO::FETCH_COLUMN));
 $resourceTypes = [
     'gpu' => 'GPU',
     'cpu' => 'CPU',
@@ -252,6 +260,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </option>
                 <?php endforeach; ?>
             </select>
+
+            <fieldset class="tag-options">
+                <legend>Tags (optional)</legend>
+                <div>
+                    <?php foreach ($tags as $tag): ?>
+                        <label>
+                            <input type="checkbox" name="tag_ids[]"
+                                value="<?= (int) $tag['tag_id'] ?>"
+                                <?= in_array((int) $tag['tag_id'], $selectedTagIds, true) ? 'checked' : '' ?>>
+                            <?= htmlspecialchars($tag['tag_name'], ENT_QUOTES, 'UTF-8') ?>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
 
             <button type="submit">Save changes</button>
         </form>
