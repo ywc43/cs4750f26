@@ -83,6 +83,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values[$field] = trim($postedValue);
     }
 
+    $selectedTagIds = [];
+    $submittedTagIds = $_POST['tag_ids'] ?? [];
+    if (!is_array($submittedTagIds)) {
+        $errors[] = 'Select valid tags.';
+    } else {
+        $tagIds = array_map('intval', array_column($tags, 'tag_id'));
+        $invalidTag = false;
+        foreach ($submittedTagIds as $submittedTagId) {
+            $tagId = is_string($submittedTagId)
+                ? filter_var($submittedTagId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                : false;
+            if ($tagId === false || !in_array($tagId, $tagIds, true)) {
+                $invalidTag = true;
+                continue;
+            }
+            if (!in_array($tagId, $selectedTagIds, true)) {
+                $selectedTagIds[] = $tagId;
+            }
+        }
+        if ($invalidTag) {
+            $errors[] = 'Select valid tags.';
+        }
+    }
+
     $csrfToken = $_POST['csrf_token'] ?? '';
     if (!is_string($csrfToken) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
         $errors[] = 'Form expired or invalid. Please reload and try again.';
