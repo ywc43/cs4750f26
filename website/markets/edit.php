@@ -171,34 +171,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $stmt = $pdo->prepare("
-            UPDATE Market
-            SET
-                name = :name,
-                description = :description,
-                resource_type = :resource_type,
-                quantity = :quantity,
-                rental_duration = :rental_duration,
-                expiration_date = :expiration_date,
-                category_id = :category_id,
-                provider_id = :provider_id
-            WHERE market_id = :market_id AND user_id = :user_id
-        ");
-        $stmt->execute([
-            'name' => $values['name'],
-            'description' => $values['description'] === '' ? null : $values['description'],
-            'resource_type' => $values['resource_type'],
-            'quantity' => $quantity,
-            'rental_duration' => $rentalDuration,
-            'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
-            'category_id' => $categoryId,
-            'provider_id' => $providerId,
-            'market_id' => $marketId,
-            'user_id' => $userId,
-        ]);
+        try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("
+                UPDATE Market
+                SET
+                    name = :name,
+                    description = :description,
+                    resource_type = :resource_type,
+                    quantity = :quantity,
+                    rental_duration = :rental_duration,
+                    expiration_date = :expiration_date,
+                    category_id = :category_id,
+                    provider_id = :provider_id
+                WHERE market_id = :market_id AND user_id = :user_id
+            ");
+            $stmt->execute([
+                'name' => $values['name'],
+                'description' => $values['description'] === '' ? null : $values['description'],
+                'resource_type' => $values['resource_type'],
+                'quantity' => $quantity,
+                'rental_duration' => $rentalDuration,
+                'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
+                'category_id' => $categoryId,
+                'provider_id' => $providerId,
+                'market_id' => $marketId,
+                'user_id' => $userId,
+            ]);
 
-        header('Location: detail.php?id=' . $marketId);
-        exit;
+            $deleteTagsStmt = $pdo->prepare(
+                'DELETE FROM MarketTag WHERE market_id = :market_id'
+            );
+            $deleteTagsStmt->execute(['market_id' => $marketId]);
+
+            $tagStmt = $pdo->prepare(
+                'INSERT INTO MarketTag (market_id, tag_id) VALUES (:market_id, :tag_id)'
+            );
+            foreach ($selectedTagIds as $tagId) {
+                $tagStmt->execute(['market_id' => $marketId, 'tag_id' => $tagId]);
+            }
+            $pdo->commit();
+
+            header('Location: detail.php?id=' . $marketId);
+            exit;
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log($e->getMessage());
+            $errors[] = 'Unable to save listing. Please try again.';
+        }
     }
 }
 ?>

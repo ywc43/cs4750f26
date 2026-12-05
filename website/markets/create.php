@@ -138,46 +138,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $stmt = $pdo->prepare("
-            INSERT INTO Market (
-                name,
-                description,
-                resource_type,
-                quantity,
-                rental_duration,
-                creation_date,
-                expiration_date,
-                category_id,
-                user_id,
-                provider_id
-            ) VALUES (
-                :name,
-                :description,
-                :resource_type,
-                :quantity,
-                :rental_duration,
-                :creation_date,
-                :expiration_date,
-                :category_id,
-                :user_id,
-                :provider_id
-            )
-        ");
-        $stmt->execute([
-            'name' => $values['name'],
-            'description' => $values['description'] === '' ? null : $values['description'],
-            'resource_type' => $values['resource_type'],
-            'quantity' => $quantity,
-            'rental_duration' => $rentalDuration,
-            'creation_date' => (new DateTime())->format('Y-m-d H:i:s'),
-            'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
-            'category_id' => $categoryId,
-            'user_id' => $userId,
-            'provider_id' => $providerId,
-        ]);
+        try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("
+                INSERT INTO Market (
+                    name,
+                    description,
+                    resource_type,
+                    quantity,
+                    rental_duration,
+                    creation_date,
+                    expiration_date,
+                    category_id,
+                    user_id,
+                    provider_id
+                ) VALUES (
+                    :name,
+                    :description,
+                    :resource_type,
+                    :quantity,
+                    :rental_duration,
+                    :creation_date,
+                    :expiration_date,
+                    :category_id,
+                    :user_id,
+                    :provider_id
+                )
+            ");
+            $stmt->execute([
+                'name' => $values['name'],
+                'description' => $values['description'] === '' ? null : $values['description'],
+                'resource_type' => $values['resource_type'],
+                'quantity' => $quantity,
+                'rental_duration' => $rentalDuration,
+                'creation_date' => (new DateTime())->format('Y-m-d H:i:s'),
+                'expiration_date' => $expirationDate->format('Y-m-d H:i:s'),
+                'category_id' => $categoryId,
+                'user_id' => $userId,
+                'provider_id' => $providerId,
+            ]);
 
-        header('Location: detail.php?id=' . $pdo->lastInsertId());
-        exit;
+            $marketId = (int) $pdo->lastInsertId();
+            $tagStmt = $pdo->prepare(
+                'INSERT INTO MarketTag (market_id, tag_id) VALUES (:market_id, :tag_id)'
+            );
+            foreach ($selectedTagIds as $tagId) {
+                $tagStmt->execute(['market_id' => $marketId, 'tag_id' => $tagId]);
+            }
+            $pdo->commit();
+
+            header('Location: detail.php?id=' . $marketId);
+            exit;
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log($e->getMessage());
+            $errors[] = 'Unable to create listing. Please try again.';
+        }
     }
 }
 ?>
