@@ -36,6 +36,16 @@ if (!$market) {
     exit('Market not found.');
 }
 
+$tagStmt = $pdo->prepare("
+    SELECT t.tag_name
+    FROM MarketTag AS mt
+    JOIN Tag AS t ON t.tag_id = mt.tag_id
+    WHERE mt.market_id = :market_id
+    ORDER BY t.tag_name
+");
+$tagStmt->execute(['market_id' => $marketId]);
+$marketTags = $tagStmt->fetchAll(PDO::FETCH_COLUMN);
+
 // Retrieve reviews for the current market listing
 $reviewStmt = $pdo->prepare("
     SELECT
@@ -117,6 +127,15 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
 
             <dt>Provider</dt>
             <dd><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></dd>
+
+            <dt>Tags</dt>
+            <dd>
+                <?php if ($marketTags): ?>
+                    <?= htmlspecialchars(implode(', ', $marketTags), ENT_QUOTES, 'UTF-8') ?>
+                <?php else: ?>
+                    No tags
+                <?php endif; ?>
+            </dd>
 
             <dt>Seller</dt>
             <dd>
