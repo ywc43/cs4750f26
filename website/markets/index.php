@@ -224,6 +224,7 @@ $markets = $stmt->fetchAll();
                         <th>Provider</th>
                         <th>Seller</th>
                         <th>Description</th>
+                        <th>Trade</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -241,6 +242,7 @@ $markets = $stmt->fetchAll();
                             <td><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><a href="../user/public_profile.php?id=<?= (int) $market['seller_id'] ?>"><?= htmlspecialchars($market['seller_name'], ENT_QUOTES, 'UTF-8') ?></a></td>
                             <td><?= htmlspecialchars($market['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                              <td><a class="button-link" href="trade.php?id=<?= (int) $market['market_id'] ?>">Trade</a></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
