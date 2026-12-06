@@ -129,9 +129,9 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
             <dd><?= htmlspecialchars($market['creation_date'], ENT_QUOTES, 'UTF-8') ?></dd>
 
             <dt>Expires</dt>
-            <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>
-            <p><a class="button-link" href="trade.php?id=<?= (int) $marketId ?>">Trade</a></p>
+            <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>    
         </dl>
+         <p><a class="button-link" href="trade.php?id=<?= (int) $marketId ?>">Trade</a></p>
         <?php if ($canManage): ?>
             <p><a class="button-link" href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
             <form method="post" action="delete.php" onsubmit="return confirm('Delete this listing?');">

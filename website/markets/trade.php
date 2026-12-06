@@ -20,10 +20,27 @@ function formatMoney($value): string
 
 function parsePriceToCents(string $price): ?int
 {
-    if (!preg_match('/^(\d{1,6})(?:\.(\d{1,2}))?$/', $price, $m)) {
+    $parts = explode('.', $price);
+    if (count($parts) > 2) {
         return null;
     }
-    $cents = ((int) $m[1]) * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
+
+    $dollars = $parts[0];
+    $centsPart = $parts[1] ?? '';
+
+    // Allow ".50" as "0.50", while still rejecting "" and "."
+    if ($dollars === '' && $centsPart !== '') {
+        $dollars = '0';
+    }
+
+    if ($dollars === '' || strlen($dollars) > 6 || !ctype_digit($dollars)) {
+        return null;
+    }
+    if (count($parts) === 2 && ($centsPart === '' || strlen($centsPart) > 2 || !ctype_digit($centsPart))) {
+        return null;
+    }
+
+    $cents = ((int) $dollars) * 100 + (int) str_pad($centsPart, 2, '0');
     return $cents > 0 ? $cents : null;
 }
 
@@ -220,6 +237,7 @@ if ($userId !== null) {
         SELECT order_id, order_type, limit_price, quantity, remaining_quantity, status, order_datetime
         FROM `Order`
         WHERE user_id = :user_id AND market_id = :market_id
+        AND status IN ('open', 'partially_filled')
         ORDER BY order_datetime DESC, order_id DESC
         LIMIT 25
     ");
@@ -269,10 +287,11 @@ if ($userId !== null) {
             <?php endif; ?>
         </p>
 
-        <h4>Asks (sellers), lowest first</h4>
+        <h4>Asks</h4>
         <?php if (!$asks): ?>
             <p>No asks.</p>
         <?php else: ?>
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr><th>Price</th><th>Quantity</th><th>Orders</th></tr>
@@ -287,12 +306,14 @@ if ($userId !== null) {
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        </div>
         <?php endif; ?>
 
-        <h4>Bids (buyers), highest first</h4>
+        <h4>Bids</h4>
         <?php if (!$bids): ?>
             <p>No bids.</p>
         <?php else: ?>
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr><th>Price</th><th>Quantity</th><th>Orders</th></tr>
@@ -307,12 +328,14 @@ if ($userId !== null) {
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        </div>
         <?php endif; ?>
 
         <h3>Recent trades</h3>
         <?php if (!$trades): ?>
             <p>No trades yet.</p>
         <?php else: ?>
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr><th>Time</th><th>Price</th><th>Quantity</th></tr>
@@ -327,6 +350,7 @@ if ($userId !== null) {
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        </div>
         <?php endif; ?>
 
         <h3>Place an order</h3>
@@ -358,7 +382,7 @@ if ($userId !== null) {
                 </select>
 
                 <label for="price">Limit price (per unit):</label>
-                <input type="text" inputmode="decimal" id="price" name="price" pattern="\d{1,6}(\.\d{1,2})?" placeholder="1.25" required>
+                <input type="number" id="price" name="price" step="0.01" min="0.01" max="100000" placeholder="1.25" required>
 
                 <label for="quantity">Quantity (units):</label>
                 <input type="number" id="quantity" name="quantity" min="1" max="10000" required>
@@ -368,10 +392,11 @@ if ($userId !== null) {
         <?php endif; ?>
 
         <?php if ($userId !== null): ?>
-            <h3>My orders in this market</h3>
+            <h3>Active Orders</h3>
             <?php if (!$myOrders): ?>
                 <p>You have no orders in this market.</p>
             <?php else: ?>
+                <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
@@ -411,6 +436,7 @@ if ($userId !== null) {
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                                    </div>
             <?php endif; ?>
         <?php endif; ?>
     </main>
