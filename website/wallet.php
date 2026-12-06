@@ -1,13 +1,20 @@
 <?php
 function parseWalletAmount($value): ?string
 {
-    if (!is_string($value)
-        || !preg_match('/\A([0-9]{1,10})(?:\.([0-9]{1,2}))?\z/', trim($value), $parts)) {
+    if (!is_string($value)) {
         return null;
     }
 
-    $whole = ltrim($parts[1], '0');
-    $fraction = str_pad($parts[2] ?? '', 2, '0');
+    $parts = explode('.', trim($value), 2);
+    $whole = $parts[0];
+    $fraction = $parts[1] ?? '00';
+    if (!ctype_digit($whole) || strlen($whole) > 10
+        || !ctype_digit($fraction) || strlen($fraction) > 2) {
+        return null;
+    }
+
+    $whole = ltrim($whole, '0');
+    $fraction = str_pad($fraction, 2, '0');
     return $whole === '' && $fraction === '00' ? null : ($whole ?: '0') . '.' . $fraction;
 }
 
