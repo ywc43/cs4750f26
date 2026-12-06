@@ -18,6 +18,7 @@ $loggedIn = isset($_SESSION['user_id']);
         <a href="<?= $navPrefix ?>user/login.php">Log In</a>
     <?php else: ?>
         | <a href="<?= $navPrefix ?>user/profile.php">Profile</a> |
+        <a href="<?= $navPrefix ?>user/wallet.php">Wallet</a> |
         <a href="<?= $navPrefix ?>user/logout.php">Log Out</a>
     <?php endif; ?>
 </nav>
