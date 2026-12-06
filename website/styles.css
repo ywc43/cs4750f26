@@ -222,6 +222,48 @@ textarea {
     max-width: 700px;
 }
 
+.trade-section {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dbe2ea;
+}
+
+.trade-market-data {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.trade-market-data > section {
+    min-width: 0;
+}
+
+.trade-order-book h5 {
+    margin: 0.75rem 0 0;
+}
+
+.trade-entry-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.trade-order-guidance {
+    padding: 0.75rem 1rem;
+    border: 1px solid #dbe2ea;
+    border-radius: 0.375rem;
+    background: #f8fafc;
+}
+
+.trade-order-guidance p:first-child {
+    margin-top: 0;
+}
+
+.trade-order-guidance p:last-child {
+    margin-bottom: 0;
+}
+
 .register-form {
     max-width: 520px;
 }
@@ -336,5 +378,10 @@ dd {
     table {
         display: block;
         overflow-x: auto;
+    }
+
+    .trade-market-data,
+    .trade-entry-layout {
+        grid-template-columns: 1fr;
     }
 }

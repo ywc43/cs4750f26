@@ -274,17 +274,19 @@ if ($userId !== null) {
     </header>
 
     <main>
-        <h2>Trade: <?= h($market['name']) ?> (<?= h($market['category_ticker']) ?>)</h2>
-        <p>
-            Provider: <?= h($market['provider_name']) ?> |
-            <?= h($market['resource_type']) ?>, <?= (int) $market['rental_duration'] ?> hour rental |
-            Expires: <?= h($market['expiration_date']) ?>
-        </p>
-        <p>
-            <a class="button-link" href="trade.php?id=<?= (int) $marketId ?>">Refresh book</a>
-            <a class="button-link" href="detail.php?id=<?= (int) $marketId ?>">Market details</a>
-            <a class="button-link" href="index.php">Back to markets</a>
-        </p>
+        <section class="trade-market-header">
+            <h2>Trade: <?= h($market['name']) ?> (<?= h($market['category_ticker']) ?>)</h2>
+            <p>
+                Provider: <?= h($market['provider_name']) ?> |
+                <?= h($market['resource_type']) ?>, <?= (int) $market['rental_duration'] ?> hour rental |
+                Expires: <?= h($market['expiration_date']) ?>
+            </p>
+            <p>
+                <a class="button-link" href="trade.php?id=<?= (int) $marketId ?>">Refresh book</a>
+                <a class="button-link" href="detail.php?id=<?= (int) $marketId ?>">Market details</a>
+                <a class="button-link" href="index.php">Back to markets</a>
+            </p>
+        </section>
 
         <?php if ($flash): ?>
             <p class="alert alert-<?= $flash['type'] === 'success' ? 'success' : 'danger' ?>">
@@ -292,166 +294,184 @@ if ($userId !== null) {
             </p>
         <?php endif; ?>
 
-        <h3>Order book</h3>
-        <p>
-            Best bid: <?= $bestBid !== null ? h(formatMoney($bestBid)) : '&mdash;' ?>
-            | Best ask: <?= $bestAsk !== null ? h(formatMoney($bestAsk)) : '&mdash;' ?>
-            <?php if ($bestBid !== null && $bestAsk !== null): ?>
-                | Spread: <?= h(formatMoney($bestAsk - $bestBid)) ?>
+        <section class="trade-section trade-market-activity" aria-labelledby="market-activity-heading">
+            <h3 id="market-activity-heading">Market activity</h3>
+            <p>
+                Best bid: <?= $bestBid !== null ? h(formatMoney($bestBid)) : '&mdash;' ?>
+                | Best ask: <?= $bestAsk !== null ? h(formatMoney($bestAsk)) : '&mdash;' ?>
+                <?php if ($bestBid !== null && $bestAsk !== null): ?>
+                    | Spread: <?= h(formatMoney($bestAsk - $bestBid)) ?>
+                <?php endif; ?>
+            </p>
+
+            <div class="trade-market-data">
+                <section class="trade-order-book" aria-labelledby="order-book-heading">
+                    <h4 id="order-book-heading">Order book</h4>
+
+                    <h5>Asks</h5>
+                    <?php if (!$asks): ?>
+                        <p>No asks.</p>
+                    <?php else: ?>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr><th>Price</th><th>Quantity</th><th>Orders</th></tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($asks as $row): ?>
+                                        <tr>
+                                            <td><?= h(formatMoney($row['limit_price'])) ?></td>
+                                            <td><?= (int) $row['total_quantity'] ?></td>
+                                            <td><?= (int) $row['order_count'] ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+
+                    <h5>Bids</h5>
+                    <?php if (!$bids): ?>
+                        <p>No bids.</p>
+                    <?php else: ?>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr><th>Price</th><th>Quantity</th><th>Orders</th></tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($bids as $row): ?>
+                                        <tr>
+                                            <td><?= h(formatMoney($row['limit_price'])) ?></td>
+                                            <td><?= (int) $row['total_quantity'] ?></td>
+                                            <td><?= (int) $row['order_count'] ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </section>
+
+                <section class="trade-recent-trades" aria-labelledby="recent-trades-heading">
+                    <h4 id="recent-trades-heading">Recent trades</h4>
+                    <?php if (!$trades): ?>
+                        <p>No trades yet.</p>
+                    <?php else: ?>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr><th>Time</th><th>Price</th><th>Quantity</th></tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($trades as $trade): ?>
+                                        <tr>
+                                            <td><?= h($trade['settlement_date']) ?></td>
+                                            <td><?= h(formatMoney($trade['price'])) ?></td>
+                                            <td><?= (int) $trade['quantity'] ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            </div>
+        </section>
+
+        <section class="trade-section trade-order-entry" aria-labelledby="place-order-heading">
+            <h3 id="place-order-heading">Place an order</h3>
+            <?php if (!$marketIsOpen): ?>
+                <p>This market expired on <?= h($market['expiration_date']) ?> and no longer accepts new orders.</p>
+            <?php elseif ($userId === null): ?>
+                <p><a class="button-link" href="../user/login.php">Log in</a> to trade.</p>
+            <?php elseif (!$canBid && !$canAsk): ?>
+                <p>Your account role cannot place orders.</p>
+            <?php else: ?>
+                <div class="trade-entry-layout">
+                    <div class="trade-order-guidance">
+                        <p>
+                            Balance: <?= h(formatMoney($balance)) ?>
+                            | Reserved by open bids: <?= h(formatMoney($reserved)) ?>
+                            | Available to bid: <?= h(formatMoney($balance - $reserved)) ?>
+                        </p>
+                        <p>
+                            Prices are per unit. Orders match automatically: a bid at or above the lowest ask
+                            (or an ask at or below the highest bid) trades immediately at the resting order's price,
+                            and any remaining units rest on the book.
+                        </p>
+                    </div>
+                    <form class="market-form" method="post" action="trade.php?id=<?= (int) $marketId ?>">
+                        <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
+                        <input type="hidden" name="action" value="place">
+
+                        <label for="side">Side:</label>
+                        <select id="side" name="side" required>
+                            <?php if ($canBid): ?><option value="bid">Bid (buy)</option><?php endif; ?>
+                            <?php if ($canAsk): ?><option value="ask">Ask (sell)</option><?php endif; ?>
+                        </select>
+
+                        <label for="price">Limit price ($ per unit):</label>
+                        <input type="number" id="price" name="price" step="0.01" min="0.01" max="100000" placeholder="1.25" required>
+
+                        <label for="quantity">Quantity (units):</label>
+                        <input type="number" id="quantity" name="quantity" min="1" max="10000" required>
+
+                        <button type="submit">Place order</button>
+                    </form>
+                </div>
             <?php endif; ?>
-        </p>
-
-        <h4>Asks</h4>
-        <?php if (!$asks): ?>
-            <p>No asks.</p>
-        <?php else: ?>
-            <div class="table-scroll">
-            <table>
-                <thead>
-                    <tr><th>Price</th><th>Quantity</th><th>Orders</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($asks as $row): ?>
-                        <tr>
-                            <td><?= h(formatMoney($row['limit_price'])) ?></td>
-                            <td><?= (int) $row['total_quantity'] ?></td>
-                            <td><?= (int) $row['order_count'] ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <?php endif; ?>
-
-        <h4>Bids</h4>
-        <?php if (!$bids): ?>
-            <p>No bids.</p>
-        <?php else: ?>
-            <div class="table-scroll">
-            <table>
-                <thead>
-                    <tr><th>Price</th><th>Quantity</th><th>Orders</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($bids as $row): ?>
-                        <tr>
-                            <td><?= h(formatMoney($row['limit_price'])) ?></td>
-                            <td><?= (int) $row['total_quantity'] ?></td>
-                            <td><?= (int) $row['order_count'] ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <?php endif; ?>
-
-        <h3>Recent trades</h3>
-        <?php if (!$trades): ?>
-            <p>No trades yet.</p>
-        <?php else: ?>
-            <div class="table-scroll">
-            <table>
-                <thead>
-                    <tr><th>Time</th><th>Price</th><th>Quantity</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($trades as $trade): ?>
-                        <tr>
-                            <td><?= h($trade['settlement_date']) ?></td>
-                            <td><?= h(formatMoney($trade['price'])) ?></td>
-                            <td><?= (int) $trade['quantity'] ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <?php endif; ?>
-
-        <h3>Place an order</h3>
-        <?php if (!$marketIsOpen): ?>
-            <p>This market expired on <?= h($market['expiration_date']) ?> and no longer accepts new orders.</p>
-        <?php elseif ($userId === null): ?>
-            <p><a class="button-link" href="../user/login.php">Log in</a> to trade.</p>
-        <?php elseif (!$canBid && !$canAsk): ?>
-            <p>Your account role cannot place orders.</p>
-        <?php else: ?>
-            <p>
-                Balance: <?= h(formatMoney($balance)) ?>
-                | Reserved by open bids: <?= h(formatMoney($reserved)) ?>
-                | Available to bid: <?= h(formatMoney($balance - $reserved)) ?>
-            </p>
-            <p>
-                Prices are per unit. Orders match automatically: a bid at or above the lowest ask
-                (or an ask at or below the highest bid) trades immediately at the resting order's price,
-                and any remaining units rest on the book.
-            </p>
-            <form class="market-form" method="post" action="trade.php?id=<?= (int) $marketId ?>">
-                <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
-                <input type="hidden" name="action" value="place">
-
-                <label for="side">Side:</label>
-                <select id="side" name="side" required>
-                    <?php if ($canBid): ?><option value="bid">Bid (buy)</option><?php endif; ?>
-                    <?php if ($canAsk): ?><option value="ask">Ask (sell)</option><?php endif; ?>
-                </select>
-
-                <label for="price">Limit price (per unit):</label>
-                <input type="number" id="price" name="price" step="0.01" min="0.01" max="100000" placeholder="1.25" required>
-
-                <label for="quantity">Quantity (units):</label>
-                <input type="number" id="quantity" name="quantity" min="1" max="10000" required>
-
-                <button type="submit">Place order</button>
-            </form>
-        <?php endif; ?>
+        </section>
 
         <?php if ($userId !== null): ?>
-            <h3>Active Orders</h3>
-            <?php if (!$myOrders): ?>
-                <p>You have no orders in this market.</p>
-            <?php else: ?>
-                <div class="table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Order</th>
-                            <th>Side</th>
-                            <th>Price</th>
-                            <th>Quantity</th>
-                            <th>Remaining</th>
-                            <th>Status</th>
-                            <th>Placed</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($myOrders as $order): ?>
-                            <tr>
-                                <td>#<?= (int) $order['order_id'] ?></td>
-                                <td><?= $order['order_type'] === 'bid' ? 'Bid' : 'Ask' ?></td>
-                                <td><?= h(formatMoney($order['limit_price'])) ?></td>
-                                <td><?= (int) $order['quantity'] ?></td>
-                                <td><?= (int) $order['remaining_quantity'] ?></td>
-                                <td><?= h($order['status']) ?></td>
-                                <td><?= h($order['order_datetime']) ?></td>
-                                <td>
-                                    <?php if (in_array($order['status'], ['open', 'partially_filled'], true)): ?>
-                                        <form method="post" action="trade.php?id=<?= (int) $marketId ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
-                                            <input type="hidden" name="action" value="cancel">
-                                            <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
-                                            <button type="submit">Cancel</button>
-                                        </form>
-                                    <?php else: ?>
-                                        &mdash;
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-                                    </div>
-            <?php endif; ?>
+            <section class="trade-section trade-active-orders" aria-labelledby="active-orders-heading">
+                <h3 id="active-orders-heading">Your active orders</h3>
+                <?php if (!$myOrders): ?>
+                    <p>You have no orders in this market.</p>
+                <?php else: ?>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Side</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Remaining</th>
+                                    <th>Status</th>
+                                    <th>Placed</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($myOrders as $order): ?>
+                                    <tr>
+                                        <td>#<?= (int) $order['order_id'] ?></td>
+                                        <td><?= $order['order_type'] === 'bid' ? 'Bid' : 'Ask' ?></td>
+                                        <td><?= h(formatMoney($order['limit_price'])) ?></td>
+                                        <td><?= (int) $order['quantity'] ?></td>
+                                        <td><?= (int) $order['remaining_quantity'] ?></td>
+                                        <td><?= h($order['status']) ?></td>
+                                        <td><?= h($order['order_datetime']) ?></td>
+                                        <td>
+                                            <?php if (in_array($order['status'], ['open', 'partially_filled'], true)): ?>
+                                                <form method="post" action="trade.php?id=<?= (int) $marketId ?>">
+                                                    <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
+                                                    <input type="hidden" name="action" value="cancel">
+                                                    <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
+                                                    <button type="submit">Cancel</button>
+                                                </form>
+                                            <?php else: ?>
+                                                &mdash;
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </section>
         <?php endif; ?>
     </main>
 </body>
