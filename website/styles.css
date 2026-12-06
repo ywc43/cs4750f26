@@ -99,6 +99,29 @@ button:hover,
     text-decoration: none;
 }
 
+.alert,
+[role="status"],
+[role="alert"] {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+}
+
+.alert-success,
+[role="status"] {
+    border-color: #a5d6a7;
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.alert-danger,
+[role="alert"] {
+    border-color: #f5c2c7;
+    background: #fdecea;
+    color: #842029;
+}
+
 .btn-primary {
     background-color: #145da0;
     border-color: #145da0;
