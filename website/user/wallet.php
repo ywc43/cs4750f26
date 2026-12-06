@@ -57,6 +57,8 @@ $entryLabels = [
     'withdrawal' => 'Withdrawal',
     'purchase' => 'Purchase',
     'sale' => 'Sale',
+    'trade_buy' => 'Purchase',
+    'trade_sell' => 'Sale',
 ];
 
 function formatWalletCash(string $amount, bool $signed = false): string

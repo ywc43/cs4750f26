@@ -216,22 +216,9 @@ $canBid = $userId !== null && userHasRole($pdo, ['buyer', 'both']);
 $canAsk = $userId !== null && userHasRole($pdo, ['seller', 'both']);
 
 $myOrders = [];
-$balance = null;
-$reserved = null;
+$balances = null;
 if ($userId !== null) {
-    $stmt = $pdo->prepare('SELECT COALESCE(SUM(amount), 0) FROM LedgerEntry WHERE user_id = :user_id');
-    $stmt->execute(['user_id' => $userId]);
-    $balance = (float) $stmt->fetchColumn();
-
-    $stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(remaining_quantity * limit_price), 0)
-        FROM `Order`
-        WHERE user_id = :user_id
-          AND order_type = 'bid'
-          AND status IN ('open', 'partially_filled')
-    ");
-    $stmt->execute(['user_id' => $userId]);
-    $reserved = (float) $stmt->fetchColumn();
+    $balances = walletBalances($pdo, $userId);
 
     $stmt = $pdo->prepare("
         SELECT order_id, order_type, limit_price, quantity, remaining_quantity, status, order_datetime
@@ -362,9 +349,9 @@ if ($userId !== null) {
             <p>Your account role cannot place orders.</p>
         <?php else: ?>
             <p>
-                Balance: <?= h(formatMoney($balance)) ?>
-                | Reserved by open bids: <?= h(formatMoney($reserved)) ?>
-                | Available to bid: <?= h(formatMoney($balance - $reserved)) ?>
+                Balance: <?= h($balances['total']) ?>
+                | Reserved by open bids: <?= h($balances['reserved']) ?>
+                | Available to bid: <?= h($balances['available']) ?>
             </p>
             <p>
                 Prices are per unit. Orders match automatically: a bid at or above the lowest ask
