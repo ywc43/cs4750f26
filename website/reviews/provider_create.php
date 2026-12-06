@@ -79,6 +79,8 @@ try {
     exit('Unable to submit provider review.');
 }
 
+$_SESSION['provider_review_notice'] = 'Thanks! Your provider review is now posted.';
+
 // Redirect after successful review submission
 header('Location: ../providers.php');
 exit;

@@ -72,6 +72,8 @@ try {
     exit('Unable to submit review.');
 }
 
+$_SESSION['market_review_notice'] = 'Thanks! Your review is now on this listing.';
+
 // Redirect back to the market listing
 header('Location: ../markets/detail.php?id=' . $marketId);
 exit;

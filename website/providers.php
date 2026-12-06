@@ -4,6 +4,9 @@ startUserSession();
 
 require __DIR__ . '/db.php';
 
+$reviewNotice = $_SESSION['provider_review_notice'] ?? '';
+unset($_SESSION['provider_review_notice']);
+
 // Generate CSRF token for logged-in users
 if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -77,6 +80,9 @@ foreach ($ratingSummaries as $summary) {
     <main>
         <h2>Providers</h2>
         <p>Explore computing resource providers.</p>
+        <?php if ($reviewNotice !== ''): ?>
+            <p class="alert alert-success" role="status"><?= htmlspecialchars($reviewNotice, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
 
         <?php if (empty($providers)): ?>
             <p>No providers available.</p>

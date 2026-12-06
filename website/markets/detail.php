@@ -3,6 +3,9 @@ require dirname(__DIR__) . '/user/auth.php';
 startUserSession();
 require dirname(__DIR__) . '/db.php';
 
+$reviewNotice = $_SESSION['market_review_notice'] ?? '';
+unset($_SESSION['market_review_notice']);
+
 $marketId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if ($marketId === false || $marketId === null || $marketId < 1) {
     http_response_code(400);
@@ -109,6 +112,9 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
 
     <main>
         <h2><?= htmlspecialchars($market['name'], ENT_QUOTES, 'UTF-8') ?></h2>
+        <?php if ($reviewNotice !== ''): ?>
+            <p class="alert alert-success" role="status"><?= htmlspecialchars($reviewNotice, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
         <dl>
             <dt>Description</dt>
             <dd><?= htmlspecialchars($market['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
