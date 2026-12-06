@@ -111,14 +111,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $stmt = $pdo->prepare('SELECT market_id, name, resource_type FROM Market WHERE user_id = :user_id ORDER BY creation_date DESC');
 $stmt->execute(['user_id' => $userId]);
 $markets = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$stmt = $pdo->prepare(
-    'SELECT o.order_id, o.order_type, o.limit_price, o.quantity, o.remaining_quantity,
-            o.status, o.order_datetime, m.market_id, m.name AS market_name
-     FROM `Order` AS o JOIN Market AS m ON m.market_id = o.market_id
-     WHERE o.user_id = :user_id ORDER BY o.order_datetime DESC'
-);
-$stmt->execute(['user_id' => $userId]);
-$orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -195,27 +187,8 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php endif; ?>
 
         <h3 class="mt-4">My Orders</h3>
-        <?php if (!$orders): ?>
-            <p>You have not placed any orders.</p>
-        <?php else: ?>
-            <table>
-                <thead><tr><th>Order</th><th>Type</th><th>Market</th><th>Price</th><th>Quantity</th><th>Remaining</th><th>Status</th><th>Placed</th></tr></thead>
-                <tbody>
-                    <?php foreach ($orders as $order): ?>
-                        <tr>
-                            <td><?= (int) $order['order_id'] ?></td>
-                            <td><?= htmlspecialchars($order['order_type'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><a href="../markets/detail.php?id=<?= (int) $order['market_id'] ?>"><?= htmlspecialchars($order['market_name'], ENT_QUOTES, 'UTF-8') ?></a></td>
-                            <td><?= htmlspecialchars($order['limit_price'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= (int) $order['quantity'] ?></td>
-                            <td><?= (int) $order['remaining_quantity'] ?></td>
-                            <td><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars($order['order_datetime'], ENT_QUOTES, 'UTF-8') ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
+        <p>Manage your orders and review settled trades on the My Orders page.</p>
+        <p><a class="button-link" href="../orders.php">View my orders</a></p>
     </main>
 </body>
 </html>

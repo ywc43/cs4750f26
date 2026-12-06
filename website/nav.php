@@ -11,8 +11,8 @@ $loggedIn = isset($_SESSION['user_id']);
 <nav>
     <a href="<?= $navPrefix ?>index.php">Home</a> |
     <a href="<?= $navPrefix ?>markets/index.php">Markets</a> |
-    <a href="<?= $navPrefix ?>orders.php">Orders</a> |
-    <a href="<?= $navPrefix ?>providers.php">Providers</a>
+    <a href="<?= $navPrefix ?>providers.php">Providers</a> |
+    <a href="<?= $navPrefix ?>orders.php">Orders</a>
     <?php if (!$loggedIn): ?>
         | <a href="<?= $navPrefix ?>user/register.php">Register</a> |
         <a href="<?= $navPrefix ?>user/login.php">Log In</a>
