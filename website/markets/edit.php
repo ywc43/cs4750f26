@@ -241,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h2>Edit Market Listing</h2>
         <?php if ($errors): ?>
-            <ul>
+            <ul class="alert alert-danger" role="alert">
                 <?php foreach ($errors as $error): ?>
                     <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
                 <?php endforeach; ?>
