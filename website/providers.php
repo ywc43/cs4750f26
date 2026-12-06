@@ -87,79 +87,75 @@ foreach ($ratingSummaries as $summary) {
                         <?= htmlspecialchars($provider['provider_name'], ENT_QUOTES, 'UTF-8') ?>
                     </h3>
 
-
-
-                    <h4>Provider Reviews</h4>
-
                     <?php
                     $ratingSummary = $ratingsByProvider[$provider['provider_id']] ?? null;
                     ?>
-                    <?php if ($ratingSummary !== null): ?>
-                        <p>
-                            <strong>Average Rating:</strong>
-                            <?= number_format((float) $ratingSummary['average_rating'], 2) ?>/5
-                        </p>
-                        <p>
-                            Total Reviews: <?= (int) $ratingSummary['total_reviews'] ?>
-                        </p>
-                    <?php else: ?>
-                        <p>This provider has not been rated yet.</p>
-                    <?php endif; ?>
-
-
+                    <div class="provider-rating">
+                        <?php if ($ratingSummary !== null): ?>
+                            <?php $reviewCount = (int) $ratingSummary['total_reviews']; ?>
+                            <p>
+                                <strong>Average rating:</strong>
+                                <?= number_format((float) $ratingSummary['average_rating'], 2) ?>/5
+                            </p>
+                            <p><?= $reviewCount ?> <?= $reviewCount === 1 ? 'review' : 'reviews' ?></p>
+                        <?php else: ?>
+                            <p>Not rated yet.</p>
+                        <?php endif; ?>
+                    </div>
                     <?php
                     $providerReviews = $reviewsByProvider[$provider['provider_id']] ?? [];
                     ?>
                     <?php if (empty($providerReviews)): ?>
                         <p>No reviews yet.</p>
                     <?php else: ?>
-                        <?php foreach ($providerReviews as $review): ?>
-                            <div class="review">
-                                <p>
-                                    <strong>
-                                        <?= htmlspecialchars($review['username'], ENT_QUOTES, 'UTF-8') ?>
-                                    </strong>
-                                </p>
-                                <p>Rating: <?= (int) $review['rating'] ?>/5</p>
-                                <p>
-                                    <?= htmlspecialchars($review['comment'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                                </p>
-                                <p>
-                                    <?= htmlspecialchars($review['review_datetime'], ENT_QUOTES, 'UTF-8') ?>
-                                </p>
+                        <details>
+                            <summary>Read reviews (<?= count($providerReviews) ?>)</summary>
+                            <div class="provider-reviews">
+                                <?php foreach ($providerReviews as $review): ?>
+                                    <div class="review">
+                                        <p>
+                                            <strong>
+                                                <?= htmlspecialchars($review['username'], ENT_QUOTES, 'UTF-8') ?>
+                                            </strong>
+                                            &mdash; <?= (int) $review['rating'] ?>/5
+                                        </p>
+                                        <?php if (trim((string) ($review['comment'] ?? '')) !== ''): ?>
+                                            <p><?= htmlspecialchars($review['comment'], ENT_QUOTES, 'UTF-8') ?></p>
+                                        <?php endif; ?>
+                                        <p class="review-date">
+                                            <?= htmlspecialchars($review['review_datetime'], ENT_QUOTES, 'UTF-8') ?>
+                                        </p>
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
-                            <hr>
-                        <?php endforeach; ?>
+                        </details>
                     <?php endif; ?>
 
-
-
-
-                    <h4>Write a Review</h4>
-
+                    <details>
+                        <summary>Write a review</summary>
                         <?php if (isset($_SESSION['user_id'])): ?>
-                            <form method="post" action="reviews/provider_create.php">
+                            <form class="market-form" method="post" action="reviews/provider_create.php">
                                 <input type="hidden" name="provider_id"
                                     value="<?= (int) $provider['provider_id'] ?>">
                                 <input type="hidden" name="csrf_token"
                                     value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                                <label>Rating:</label>
-                                <select name="rating" required>
+                                <label for="rating-<?= (int) $provider['provider_id'] ?>">Rating:</label>
+                                <select id="rating-<?= (int) $provider['provider_id'] ?>" name="rating" required>
                                     <option value="5">5 - Excellent</option>
                                     <option value="4">4 - Good</option>
                                     <option value="3">3 - Average</option>
                                     <option value="2">2 - Poor</option>
                                     <option value="1">1 - Terrible</option>
                                 </select>
-                                <label>Comment:</label>
-                                <textarea name="comment" rows="4"></textarea>
+                                <label for="comment-<?= (int) $provider['provider_id'] ?>">Comment:</label>
+                                <textarea id="comment-<?= (int) $provider['provider_id'] ?>" name="comment" rows="4"></textarea>
                                 <button type="submit">Submit Review</button>
                             </form>
                         <?php else: ?>
                             <p><a href="user/login.php">Log in</a> to write a review.</p>
                         <?php endif; ?>
+                    </details>
                 </section>
-                <hr>
             <?php endforeach; ?>
         <?php endif; ?>
 
