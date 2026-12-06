@@ -42,7 +42,7 @@ function enginePlaceOrder(PDO $pdo, array $req): array
         return ['ok' => false, 'error' => 'Invalid user or market.'];
     }
     if ($priceCents < 1 || $priceCents > ENGINE_MAX_PRICE_CENTS) {
-        return ['ok' => false, 'error' => 'Price must be between 0.01 and ' . engineFormatCents(ENGINE_MAX_PRICE_CENTS) . '.'];
+        return ['ok' => false, 'error' => 'Price must be between $0.01 and $' . engineFormatCents(ENGINE_MAX_PRICE_CENTS) . '.'];
     }
     if ($quantity < 1 || $quantity > ENGINE_MAX_QUANTITY) {
         return ['ok' => false, 'error' => 'Quantity must be between 1 and ' . ENGINE_MAX_QUANTITY . '.'];
@@ -95,7 +95,7 @@ function enginePlaceOrder(PDO $pdo, array $req): array
             if ($needed > $available) {
                 $pdo->rollBack();
                 return ['ok' => false, 'error' => sprintf(
-                    'Insufficient funds: this order needs %s but only %s is available.',
+                    'Insufficient funds: this order needs $%s but only $%s is available.',
                     engineFormatCents($needed),
                     engineFormatCents(max(0, $available))
                 )];

@@ -118,20 +118,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($result['ok']) {
                 $d = $result['data'];
-                $statusText = [
-                    'filled'           => 'filled completely.',
-                    'partially_filled' => 'partially filled; the rest is resting on the book.',
-                    'cancelled'        => 'was cancelled.',
-                ];
-                $text = 'Order #' . (int) $d['order_id'] . ' '
-                    . ($statusText[$d['status']] ?? 'is resting on the book.');
+                $sideLabel = $side === 'bid' ? 'buy' : 'sell';
+                $quantityLabel = $quantity . ($quantity === 1 ? ' unit' : ' units');
+                $orderDescription = 'Your ' . $sideLabel . ' order #' . (int) $d['order_id']
+                    . ' for ' . $quantityLabel . ' with a '
+                    . formatMoney($priceCents / 100) . ' limit per unit';
+
+                if ($d['status'] === 'filled') {
+                    $text = $orderDescription . ' was filled completely.';
+                } elseif ($d['status'] === 'partially_filled') {
+                    $filledQuantity = (int) $d['filled_quantity'];
+                    $remainingQuantity = (int) $d['remaining_quantity'];
+                    $filledLabel = $filledQuantity . ($filledQuantity === 1 ? ' unit' : ' units');
+                    $remainingLabel = $remainingQuantity . ($remainingQuantity === 1 ? ' unit' : ' units');
+                    $text = $orderDescription . ' was partially filled: ' . $filledLabel
+                        . ' filled, ' . $remainingLabel
+                        . ($remainingQuantity === 1 ? ' remains' : ' remain') . ' on the book.';
+                } elseif ($d['status'] === 'cancelled') {
+                    $text = $orderDescription . ' was cancelled.';
+                } else {
+                    $text = $orderDescription . ' is now resting on the book.';
+                }
 
                 if (!empty($d['fills'])) {
                     $parts = [];
                     foreach ($d['fills'] as $fill) {
                         $parts[] = (int) $fill['quantity'] . ' @ ' . formatMoney($fill['price_cents'] / 100);
                     }
-                    $text .= ' Trades: ' . implode(', ', $parts) . '.';
+                    $text .= ' Matched: ' . implode(', ', $parts) . '.';
                 }
                 if (!empty($d['message'])) {
                     $text .= ' ' . $d['message'];

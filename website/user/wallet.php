@@ -29,12 +29,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             if (postWalletTransfer($pdo, $userId, $action, $amount)) {
                 $_SESSION['wallet_notice'] = $action === 'deposit'
-                    ? 'Simulated deposit complete.'
-                    : 'Simulated withdrawal complete.';
+                    ? 'Simulated deposit of ' . formatWalletCash($amount) . ' added to your wallet.'
+                    : 'Simulated withdrawal of ' . formatWalletCash($amount) . ' from your wallet.';
                 header('Location: wallet.php', true, 303);
                 exit;
             }
-            $error = 'This withdrawal exceeds your available cash.';
+            $error = 'You don\'t have enough available cash to withdraw ' . formatWalletCash($amount) . '.';
         } catch (RuntimeException $e) {
             error_log($e->getMessage());
             $error = 'The wallet could not be updated. Please try again.';
