@@ -1,5 +1,5 @@
 <?php
-$dbname   = getenv('DB_NAME') ?: 'compute_market';
+$dbname   = getenv('DB_NAME') ?: 'compute-market';
 $username = getenv('DB_USER') ?: 'root';
 $password = getenv('DB_PASS') ?: '';
 $socket   = getenv('CLOUD_SQL_CONNECTION_NAME');
@@ -14,6 +14,6 @@ try {
 } catch (PDOException $e) {
     error_log($e->getMessage());
     http_response_code(500);
-    exit("Database connection failed.");
+    exit("Database connection failed: " . $e->getMessage());
 }
 ?>
