@@ -59,7 +59,7 @@ INSERT INTO Market (market_id, name, description, resource_type, quantity, renta
   (14, 'TPU v5e Pod Slice', 'TPU v5e slice for training', 'accelerator', 20, 36, '2026-09-12', '2026-11-11', 6, 6, 2),
   (15, 'TPU v4 Pod Slice', 'TPU v4 slice for training', 'accelerator', 18, 36, '2026-09-15', '2026-11-14', 6, 8, 2);
 
--- Tag: 12 rows
+-- Tag: 16 rows
 INSERT INTO Tag (tag_id, tag_name) VALUES
   (1, 'ai-training'),
   (2, 'inference'),
@@ -72,9 +72,13 @@ INSERT INTO Tag (tag_id, tag_name) VALUES
   (9, 'high-memory'),
   (10, 'arm'),
   (11, 'eu-region'),
-  (12, 'us-region');
+  (12, 'us-region'),
+  (13, 'budget-friendly'),
+  (14, 'short-term'),
+  (15, 'long-term'),
+  (16, 'high-performance');
 
--- MarketTag: 37 rows
+-- MarketTag: 57 rows
 INSERT INTO MarketTag (tag_id, market_id) VALUES
   (1, 2),
   (1, 6),
@@ -112,7 +116,27 @@ INSERT INTO MarketTag (tag_id, market_id) VALUES
   (11, 6),
   (11, 10),
   (12, 4),
-  (12, 14);
+  (12, 14),
+  (13, 6),
+  (13, 7),
+  (13, 8),
+  (14, 1),
+  (14, 2),
+  (14, 3),
+  (14, 6),
+  (14, 10),
+  (14, 11),
+  (14, 14),
+  (14, 15),
+  (15, 7),
+  (15, 9),
+  (15, 12),
+  (15, 13),
+  (16, 1),
+  (16, 2),
+  (16, 5),
+  (16, 14),
+  (16, 15);
 
 -- Order: 55 rows
 INSERT INTO `Order` (order_id, user_id, market_id, order_type, limit_price, quantity, remaining_quantity, status, order_datetime) VALUES

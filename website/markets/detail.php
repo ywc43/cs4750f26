@@ -36,6 +36,16 @@ if (!$market) {
     exit('Market not found.');
 }
 
+$tagStmt = $pdo->prepare("
+    SELECT t.tag_name
+    FROM MarketTag AS mt
+    JOIN Tag AS t ON t.tag_id = mt.tag_id
+    WHERE mt.market_id = :market_id
+    ORDER BY t.tag_name
+");
+$tagStmt->execute(['market_id' => $marketId]);
+$marketTags = $tagStmt->fetchAll(PDO::FETCH_COLUMN);
+
 // Retrieve reviews for the current market listing
 $reviewStmt = $pdo->prepare("
     SELECT
@@ -118,6 +128,15 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
             <dt>Provider</dt>
             <dd><?= htmlspecialchars($market['provider_name'], ENT_QUOTES, 'UTF-8') ?></dd>
 
+            <dt>Tags</dt>
+            <dd>
+                <?php if ($marketTags): ?>
+                    <?= htmlspecialchars(implode(', ', $marketTags), ENT_QUOTES, 'UTF-8') ?>
+                <?php else: ?>
+                    No tags
+                <?php endif; ?>
+            </dd>
+
             <dt>Seller</dt>
             <dd>
                 <a href="../user/public_profile.php?id=<?= (int) $market['user_id'] ?>">
@@ -129,7 +148,7 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
             <dd><?= htmlspecialchars($market['creation_date'], ENT_QUOTES, 'UTF-8') ?></dd>
 
             <dt>Expires</dt>
-            <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>    
         </dl>
 
 
@@ -145,6 +164,7 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
 
 
 
+         <p><a class="button-link" href="trade.php?id=<?= (int) $marketId ?>">Trade</a></p>
         <?php if ($canManage): ?>
             <p><a class="button-link" href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
             <form method="post" action="delete.php" onsubmit="return confirm('Delete this listing?');">

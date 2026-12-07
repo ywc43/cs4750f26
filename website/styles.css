@@ -145,6 +145,26 @@ textarea {
     display: none;
 }
 
+.market-form .tag-options {
+    grid-column: 1 / -1;
+}
+
+.market-form .tag-options > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+.market-form .tag-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.market-form .tag-options input {
+    padding: 0;
+}
+
 .market-form textarea {
     min-height: 6rem;
 }
@@ -159,7 +179,24 @@ table {
     margin-top: 1rem;
     border-collapse: collapse;
 }
+.table-scroll {
+    max-height: 360px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #ccc;
+    margin-bottom: 1rem;
+}
 
+.table-scroll table {
+    width: 100%;
+    margin: 0;
+}
+
+.table-scroll thead th {
+    position: sticky;
+    top: 0;
+    background: #fff; /* match your table header background */
+}
 th,
 td {
     padding: 0.6rem;

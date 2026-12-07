@@ -161,13 +161,16 @@ CREATE TABLE LedgerEntry (
     amount DECIMAL(12,2) NOT NULL,
     entry_datetime DATETIME NOT NULL,
     entry_type VARCHAR(30) NOT NULL,
+    settlement_id INT NULL,
 
     PRIMARY KEY (ledger_entry_id),
 
     FOREIGN KEY (user_id)
-        REFERENCES `User`(user_id)
+        REFERENCES `User`(user_id),
 
-
+    CONSTRAINT fk_ledger_settlement
+        FOREIGN KEY (settlement_id) REFERENCES Settlement(settlement_id),
+    CONSTRAINT uq_ledger_settlement_type UNIQUE (settlement_id, entry_type)
 );
 
 -- Table 8: ProviderReview
