@@ -150,6 +150,20 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
             <dt>Expires</dt>
             <dd><?= htmlspecialchars($market['expiration_date'], ENT_QUOTES, 'UTF-8') ?></dd>    
         </dl>
+
+
+        <?php if (isset($_SESSION['user_id']) && !$canManage): ?>
+            <p>
+                <a class="button-link"
+                href="../chat/index.php?recipient_id=<?= (int) $market['user_id'] ?>">
+                    Message Seller
+                </a>
+            </p>
+        <?php endif; ?>
+
+
+
+
          <p><a class="button-link" href="trade.php?id=<?= (int) $marketId ?>">Trade</a></p>
         <?php if ($canManage): ?>
             <p><a class="button-link" href="edit.php?id=<?= (int) $marketId ?>">Edit this listing</a></p>
