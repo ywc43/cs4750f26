@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/wallet.php';
 
 const ENGINE_MAX_PRICE_CENTS = 10000000; // $100,000.00
 const ENGINE_MAX_QUANTITY    = 10000;
@@ -49,9 +50,9 @@ function enginePlaceOrder(PDO $pdo, array $req): array
     }
 
     try {
-        $pdo->beginTransaction();
+        beginWalletTransaction($pdo);
 
-        //Lock the market row to serialize all matching on this market.
+        // Lock the market row to serialize all matching on this market.
         $stmt = $pdo->prepare(
             'SELECT (expiration_date > NOW()) AS is_open
              FROM Market
@@ -65,8 +66,31 @@ function enginePlaceOrder(PDO $pdo, array $req): array
             return ['ok' => false, 'error' => 'Market not found or already expired.'];
         }
 
-        //Lock the user row to serialize role and available-funds checks.
-        $stmt = $pdo->prepare('SELECT role FROM `User` WHERE user_id = ? FOR UPDATE');
+        // The market lock keeps the crossing orders stable while we lock their accounts.
+        if ($side === 'bid') {
+            $matchSql = "SELECT order_id, user_id, remaining_quantity,
+                                CAST(ROUND(limit_price * 100) AS SIGNED) AS price_cents
+                         FROM `Order`
+                         WHERE market_id = ? AND order_type = 'ask'
+                           AND status IN ('open', 'partially_filled') AND remaining_quantity > 0
+                           AND limit_price <= CAST(? AS DECIMAL(12,2))
+                         ORDER BY limit_price ASC, order_datetime ASC, order_id ASC";
+        } else {
+            $matchSql = "SELECT order_id, user_id, remaining_quantity,
+                                CAST(ROUND(limit_price * 100) AS SIGNED) AS price_cents
+                         FROM `Order`
+                         WHERE market_id = ? AND order_type = 'bid'
+                           AND status IN ('open', 'partially_filled') AND remaining_quantity > 0
+                           AND limit_price >= CAST(? AS DECIMAL(12,2))
+                         ORDER BY limit_price DESC, order_datetime ASC, order_id ASC";
+        }
+        $stmt = $pdo->prepare($matchSql);
+        $stmt->execute([$marketId, engineFormatCents($priceCents)]);
+        $makers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        lockWalletUsers($pdo, array_merge([$userId], array_column($makers, 'user_id')));
+
+        $stmt = $pdo->prepare('SELECT role FROM `User` WHERE user_id = ?');
         $stmt->execute([$userId]);
         $role = $stmt->fetchColumn();
         $allowed = ($role === 'both')
@@ -77,32 +101,19 @@ function enginePlaceOrder(PDO $pdo, array $req): array
             return ['ok' => false, 'error' => 'Your account role does not allow this type of order (buyers place bids, sellers place asks).'];
         }
 
-        // Check available funds for bids (ledger sum minus open bid reservations).
         if ($side === 'bid') {
-            $needed = $priceCents * $quantity;
-            $stmt = $pdo->prepare(
-                "SELECT CAST((
-                    COALESCE((SELECT SUM(amount) FROM LedgerEntry WHERE user_id = ?), 0) -
-                    COALESCE((SELECT SUM(remaining_quantity * limit_price)
-                              FROM `Order`
-                              WHERE user_id = ? AND order_type = 'bid'
-                                AND status IN ('open', 'partially_filled')), 0)
-                 ) * 100 AS SIGNED)"
-            );
-            $stmt->execute([$userId, $userId]);
-            $available = (int) $stmt->fetchColumn();
-
-            if ($needed > $available) {
+            $balances = walletBalances($pdo, $userId, engineFormatCents($priceCents), $quantity);
+            if (!$balances['affordable']) {
                 $pdo->rollBack();
                 return ['ok' => false, 'error' => sprintf(
                     'Insufficient funds: this order needs %s but only %s is available.',
-                    engineFormatCents($needed),
-                    engineFormatCents(max(0, $available))
+                    engineFormatCents($priceCents * $quantity),
+                    $balances['available'][0] === '-' ? '0.00' : $balances['available']
                 )];
             }
         }
-        //Insert the incoming order to get its order_id.
 
+        // Insert the incoming order to get its order ID.
         $stmt = $pdo->prepare(
             "INSERT INTO `Order`
                 (user_id, market_id, order_type, limit_price, quantity, remaining_quantity, status, order_datetime)
@@ -111,40 +122,11 @@ function enginePlaceOrder(PDO $pdo, array $req): array
         $stmt->execute([$userId, $marketId, $side, engineFormatCents($priceCents), $quantity, $quantity]);
         $orderId = (int) $pdo->lastInsertId();
 
-        //Fetch opposing crossing orders in price-time priority.
-        if ($side === 'bid') {
-            $matchSql = "SELECT order_id, user_id, remaining_quantity,
-                                CAST(ROUND(limit_price * 100) AS SIGNED) AS price_cents
-                         FROM `Order`
-                         WHERE market_id = ? AND order_type = 'ask'
-                           AND status IN ('open', 'partially_filled') AND remaining_quantity > 0
-                           AND limit_price <= CAST(? AS DECIMAL(12,2))
-                         ORDER BY limit_price ASC, order_datetime ASC, order_id ASC
-                         FOR UPDATE";
-        } else {
-            $matchSql = "SELECT order_id, user_id, remaining_quantity,
-                                CAST(ROUND(limit_price * 100) AS SIGNED) AS price_cents
-                         FROM `Order`
-                         WHERE market_id = ? AND order_type = 'bid'
-                           AND status IN ('open', 'partially_filled') AND remaining_quantity > 0
-                           AND limit_price >= CAST(? AS DECIMAL(12,2))
-                         ORDER BY limit_price DESC, order_datetime ASC, order_id ASC
-                         FOR UPDATE";
-        }
-        $stmt = $pdo->prepare($matchSql);
-        $stmt->execute([$marketId, engineFormatCents($priceCents)]);
-        $makers = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
         $updateOrder  = $pdo->prepare('UPDATE `Order` SET remaining_quantity = ?, status = ? WHERE order_id = ?');
         $insertSettle = $pdo->prepare(
             'INSERT INTO Settlement (settlement_date, bid_order_id, ask_order_id, price, quantity)
              VALUES (NOW(), ?, ?, CAST(? AS DECIMAL(12,2)), ?)'
         );
-        $insertLedger = $pdo->prepare(
-            'INSERT INTO LedgerEntry (user_id, amount, entry_datetime, entry_type)
-             VALUES (?, CAST(? AS DECIMAL(12,2)), NOW(), ?)'
-        );
-
         $remaining = $quantity;
         $fills = [];
         $selfTradeStop = false;
@@ -170,19 +152,13 @@ function enginePlaceOrder(PDO $pdo, array $req): array
             $makerStatus = $makerRem === 0 ? 'filled' : 'partially_filled';
             $updateOrder->execute([$makerRem, $makerStatus, $makerOrderId]);
 
-            if ($side === 'bid') {
-                $bidOrderId = $orderId;      $askOrderId = $makerOrderId;
-                $bidUserId  = $userId;       $askUserId  = $makerUserId;
-            } else {
-                $bidOrderId = $makerOrderId; $askOrderId = $orderId;
-                $bidUserId  = $makerUserId;  $askUserId  = $userId;
-            }
+            $incomingStatus = $remaining === 0 ? 'filled' : 'partially_filled';
+            $updateOrder->execute([$remaining, $incomingStatus, $orderId]);
 
+            $bidOrderId = $side === 'bid' ? $orderId : $makerOrderId;
+            $askOrderId = $side === 'ask' ? $orderId : $makerOrderId;
             $insertSettle->execute([$bidOrderId, $askOrderId, engineFormatCents($fillPrice), $qty]);
-
-            $value = $fillPrice * $qty;
-            $insertLedger->execute([$bidUserId, engineFormatCents(-$value), 'trade_buy']);
-            $insertLedger->execute([$askUserId, engineFormatCents($value), 'trade_sell']);
+            postWalletSettlement($pdo, (int) $pdo->lastInsertId());
 
             $fills[] = ['price_cents' => $fillPrice, 'quantity' => $qty];
         }
@@ -192,13 +168,13 @@ function enginePlaceOrder(PDO $pdo, array $req): array
             $status = 'filled';
         } elseif ($selfTradeStop) {
             $status = 'cancelled';
+            $updateOrder->execute([$remaining, $status, $orderId]);
         } elseif ($filled > 0) {
             $status = 'partially_filled';
         } else {
             $status = 'open';
         }
 
-        $updateOrder->execute([$remaining, $status, $orderId]);
         $pdo->commit();
 
         return [
@@ -233,7 +209,7 @@ function engineCancelOrder(PDO $pdo, array $req): array
     }
 
     try {
-        $pdo->beginTransaction();
+        beginWalletTransaction($pdo);
 
         $stmt = $pdo->prepare(
             "SELECT market_id FROM `Order`
@@ -248,6 +224,8 @@ function engineCancelOrder(PDO $pdo, array $req): array
 
         $lock = $pdo->prepare('SELECT market_id FROM Market WHERE market_id = ? FOR UPDATE');
         $lock->execute([(int) $marketId]);
+        $lock->closeCursor();
+        lockWalletUsers($pdo, [$userId]);
 
         $upd = $pdo->prepare(
             "UPDATE `Order` SET status = 'cancelled'

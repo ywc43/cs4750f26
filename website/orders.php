@@ -78,25 +78,12 @@ $validatedUserId = filter_var(
 );
 $userId = $validatedUserId !== false ? (int) $validatedUserId : null;
 
-$balance = null;
-$reserved = null;
+$balances = null;
 $orders = [];
 $trades = [];
 
 if ($userId !== null) {
-    $stmt = $pdo->prepare('SELECT COALESCE(SUM(amount), 0) FROM LedgerEntry WHERE user_id = :user_id');
-    $stmt->execute(['user_id' => $userId]);
-    $balance = (float) $stmt->fetchColumn();
-
-    $stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(remaining_quantity * limit_price), 0)
-        FROM `Order`
-        WHERE user_id = :user_id
-          AND order_type = 'bid'
-          AND status IN ('open', 'partially_filled')
-    ");
-    $stmt->execute(['user_id' => $userId]);
-    $reserved = (float) $stmt->fetchColumn();
+    $balances = walletBalances($pdo, $userId);
 
     $statusWhere = '';
     if ($filter === 'active') {
@@ -175,9 +162,9 @@ if ($userId !== null) {
             <p><a class="button-link" href="user/login.php">Log in</a> to view and manage your orders.</p>
         <?php else: ?>
             <p>
-                Balance: <?= h(formatMoney($balance)) ?>
-                | Reserved by open bids: <?= h(formatMoney($reserved)) ?>
-                | Available to bid: <?= h(formatMoney($balance - $reserved)) ?>
+                Balance: <?= h($balances['total']) ?>
+                | Reserved by open bids: <?= h($balances['reserved']) ?>
+                | Available to bid: <?= h($balances['available']) ?>
             </p>
 
             <p>
