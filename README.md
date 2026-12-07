@@ -1,7 +1,19 @@
 # Compute Market
 
 ## To Run
+### Cloud Hosting (GCP)
 
+1. Create a MySQL instance (`compute-market`) in Google Cloud SQL in `us-east4` and create the application database (`compute_market`).
+2. Connect to the Cloud SQL instance using the `gcloud` CLI:
+    ```bash
+    gcloud sql connect compute-market --user=root --quiet
+    ```
+3. Select the database and import `schema.sql`, `sample_data.sql`, and any pending SQL files in `migrations/` (such as `001_wallet_settlement.sql`) to initialize the tables and seed data.
+4. Configure the Google Cloud Run service (`cs4750f26`) in `us-east4`, attach the Cloud SQL connection (`cs4750db-516916:us-east4:compute-market`), and set the required database environment variables (database name, username, password, and socket path).
+5. Trigger a build and deployment by pushing to the connected GitHub branch via Cloud Build.
+6. Wait for Cloud Build to finish building the `php:8.3-apache` container and for Cloud Run to route 100% of traffic to the new revision, then open the public HTTPS URL provided by Cloud Run in a browser to access the live application.
+   
+### Local Hosting
 ### Configure the UVA database
 
 1. Copy `website/db.example.php` to `website/db.php`. It will contain your credentials and is ignored by Git.
