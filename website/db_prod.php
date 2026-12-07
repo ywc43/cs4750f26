@@ -1,5 +1,5 @@
 <?php
-$dbname   = getenv('DB_NAME') ?: 'compute-market';
+$dbname   = getenv('DB_NAME') ?: 'compute_market';
 $username = getenv('DB_USER') ?: 'root';
 $password = getenv('DB_PASS') ?: '';
 $socket   = getenv('CLOUD_SQL_CONNECTION_NAME');
